@@ -174,7 +174,7 @@
   }
 
   // 8. Forms (Tracking, Contact, Shipping Request, Newsletter)
-  document.querySelectorAll("form.uls-form, form.uls-nl-form").forEach(function (form) {
+  document.querySelectorAll("form.uls-form:not(#ufs-tracking-form), form.uls-nl-form").forEach(function (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (typeof form.reportValidity === "function" && !form.reportValidity()) return;

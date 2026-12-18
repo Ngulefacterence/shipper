@@ -11,6 +11,7 @@
     <link href="{{ asset('assets/images/logo.svg') }}" rel="icon" sizes="192x192">
     <link href="{{ asset('assets/images/logo.svg') }}" rel="apple-touch-icon">
     <link href="{{ asset('css/global.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/ufs-enhancements.css') }}" rel="stylesheet">
     @stack('styles')
   </head>
   <body class="@yield('body_class', 'uls-default')">
@@ -22,6 +23,7 @@
       @include('partials.footer')
     </div>
     <script defer src="{{ asset('js/global.js') }}"></script>
+    <script defer src="{{ asset('js/ufs-enhancements.js') }}"></script>
     @stack('scripts')
   </body>
 </html>

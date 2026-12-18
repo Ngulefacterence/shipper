@@ -56,6 +56,9 @@
 </ul>
 </li>
 <li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-24">
+<a class="uls-item" href="{{ url('/track-your-shipment') }}">Track Shipment</a>
+</li>
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-24">
 <a class="uls-item" href="{{ url('/contact-us') }}">Contact Us</a>
 </li>
 <li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-item-26">
@@ -110,6 +113,9 @@
 <a class="uls-sub-item" href="{{ url('/expedites') }}" tabindex="-1">Expedites</a>
 </li>
 </ul>
+</li>
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-24">
+<a class="uls-item" href="{{ url('/track-your-shipment') }}" tabindex="-1">Track Shipment</a>
 </li>
 <li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-24">
 <a class="uls-item" href="{{ url('/contact-us') }}" tabindex="-1">Contact Us</a>

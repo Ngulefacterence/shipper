@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Premier Transportation & Logistics Provider Since 1999')
-@section('meta_description', 'Universal Logistics Service: Since 1999, your trusted transportation partner. Experience efficient, unparalleled service, and on-time shipments.')
+@section('title', 'Universal Freight Systems — Worldwide Land, Air & Sea Freight Provider')
+@section('meta_description', 'Universal Freight Systems: Over 30 years of industry experience and millions of deliveries completed worldwide across Land, Air, and Sea freight. Track your shipment online.')
 @section('body_class', 'home uls-singular page-template page-template-uls_header_footer page page-id-201 uls-custom-logo uls-embed-responsive uls-theme-uls-theme eio-default ehf-header ehf-template-uls-theme ehf-stylesheet-uls-theme uls-theme-default uls-default uls-template-full-width uls-kit-6 uls-page uls-page-201')
 
 @push('styles')
@@ -25,7 +25,18 @@
 </div>
 <div class="uls-element uls-element-1017494 uls-widget uls-widget-heading" data-e-type="widget" data-uls-id="1017494" data-uls-type="widget" data-uls-widget="heading.default">
 <div class="uls-widget-container">
-<h1 class="uls-heading-title uls-size-default">Your Premier Transportation &amp; Logistics Provider</h1>
+<h1 class="uls-heading-title uls-size-default">Your Premier Worldwide Transportation &amp; Logistics Provider</h1>
+<div style="margin-top:16px;text-align:center;">
+  <div class="ufs-float-pill">
+    <span>Universal Freight Systems:</span>
+    <span class="ufs-typewriter-text" data-ufs-typewriter='["Land, Air & Sea Freight Worldwide","All Client Packages Delivered Safely","30+ Years Experience • Millions of Deliveries","Broker Authority Since May 27, 2003"]'></span>
+    <span class="ufs-typewriter-cursor" aria-hidden="true"></span>
+  </div>
+</div>
+<div style="margin-top:20px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+  <a href="{{ route('track-shipment') }}" style="background:#FF8C20;color:#ffffff;padding:13px 28px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;box-shadow:0 10px 26px rgba(255,140,32,0.4);">Track Your Shipment &rarr;</a>
+  <a href="tel:+19379655387" style="background:rgba(15,60,105,0.88);color:#ffffff;padding:13px 24px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid rgba(255,255,255,0.28);">Official Line: {{ config('company.phone') }}</a>
+</div>
 </div>
 </div>
 </div>
@@ -55,7 +66,7 @@
 <div class="uls-widget-wrap uls-element-populated">
 <div class="uls-element uls-element-334064b uls-widget uls-widget-heading" data-e-type="widget" data-uls-id="334064b" data-uls-type="widget" data-uls-widget="heading.default">
 <div class="uls-widget-container">
-<h2 class="uls-heading-title uls-size-default">ALWAYS ON TIME <br/>SINCE 1999</h2>
+<h2 class="uls-heading-title uls-size-default">OVER 30 YEARS OF<br/>TRUSTED DELIVERIES</h2>
 </div>
 </div>
 <div class="uls-element uls-element-ba41a0c uls-view-stacked uls-widget__width-auto uls-widget-tablet__width-auto uls-widget-mobile__width-auto uls-absolute uls-shape-circle uls-widget uls-widget-icon" data-e-type="widget" data-uls-id="ba41a0c" data-uls-settings='{"_position":"absolute"}' data-uls-type="widget" data-uls-widget="icon.default">
@@ -67,7 +78,7 @@
 </div>
 <div class="uls-element uls-element-76f450e uls-widget uls-widget-text-editor" data-e-type="widget" data-uls-id="76f450e" data-uls-type="widget" data-uls-widget="text-editor.default">
 <div class="uls-widget-container">
-<p>We are Universal Logistics Service, a certified minority enterprise headquartered in Birmingham, AL. We are honored to have quickly become one of America’s leading transportation and logistics providers, with satellite offices strategically located throughout the states. In addition to the continental U.S. our services span as far north as Canada and as far south as Mexico. Reach on out and let’s find out how we can revolve around you!</p>
+<p>We are <strong>Universal Freight Systems</strong>, an experienced worldwide transportation and logistics service provider with <strong>over 30 years of industry experience</strong> and <strong>millions of deliveries completed</strong>. With our original broker authority granted <strong>May 27, 2003</strong> and USDOT registration on <strong>November 19, 2011</strong>, we move all kinds of client packages safely across <strong>Land Freight, Air Freight, and Sea Freight</strong>—from commercial cargo and electronics to household goods and specialized live transport. Reach out on our official line at <strong>{{ config('company.phone') }}</strong> and let’s revolve around you!</p>
 </div>
 </div>
 </div>
@@ -561,7 +572,12 @@
 </div>
 </div>
 </section>
-</div><footer class="uls uls-66 uls-location-footer" data-uls-id="66" data-uls-post-type="uls_library" data-uls-type="footer">
+</div>
+
+@include('partials.trust-strip')
+@include('partials.reviews-section')
+
+<footer class="uls uls-66 uls-location-footer" data-uls-id="66" data-uls-post-type="uls_library" data-uls-type="footer">
 <section class="uls-section uls-top-section uls-element uls-element-d5d3c13 uls-section-boxed uls-section-height-default uls-section-height-default" data-e-type="section" data-uls-id="d5d3c13" data-uls-settings='{"background_background":"classic"}' data-uls-type="section">
 <div class="uls-container uls-column-gap-default">
 <div class="uls-column uls-col-25 uls-top-column uls-element uls-element-4034951" data-e-type="column" data-uls-id="4034951" data-uls-type="column">
@@ -602,7 +618,7 @@
 <ul class="uls-icon-list-items">
 <li class="uls-icon-list-item">
 <span class="uls-icon-list-icon"><i aria-hidden="true" class="icon icon-Footer--phone-icon"></i></span>
-<span class="uls-icon-list-text">877.686.8505</span>
+<span class="uls-icon-list-text">{{ config('company.phone') }}</span>
 </li>
 <li class="uls-icon-list-item">
 <span class="uls-icon-list-icon"><i aria-hidden="true" class="icon icon-Footer--location-icon"></i></span>

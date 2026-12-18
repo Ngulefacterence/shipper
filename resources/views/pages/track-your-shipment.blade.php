@@ -22,24 +22,34 @@
 <div class="uls-element uls-element-4d48c85 uls-widget uls-widget-heading" data-e-type="widget" data-uls-id="4d48c85" data-uls-type="widget" data-uls-widget="heading.default">
 <div class="uls-widget-container">
 <h1 class="uls-heading-title uls-size-default">Track Your Shipment</h1>
+<p style="margin:10px 0 22px;color:#e2e8f0;font-size:17px;text-align:center;">
+  <span class="ufs-typewriter-wrap">
+    <span>Universal Freight Systems &mdash;</span>
+    <span class="ufs-typewriter-text" data-ufs-typewriter='["Worldwide Land, Air & Sea Freight","All Client Packages Delivered Safely","Over 30 Years • Millions of Deliveries","Real-Time Barcode Verification"]'></span>
+    <span class="ufs-typewriter-cursor" aria-hidden="true"></span>
+  </span>
+</p>
 </div>
 </div>
 <div class="uls-element uls-element-7aca731 uls-button-align-stretch uls-widget uls-widget-form" data-e-type="widget" data-uls-id="7aca731" data-uls-settings='{"button_width":"30","step_next_label":"Next","step_previous_label":"Previous","step_type":"number_text","step_icon_shape":"circle"}' data-uls-type="widget" data-uls-widget="form.default">
 <div class="uls-widget-container">
-<form aria-label="Tracking #" class="uls-form" method="post" name="Tracking #">
-<input name="post_id" type="hidden" value="1234"/>
-<input name="form_id" type="hidden" value="7aca731"/>
-<input name="referer_title" type="hidden" value=""/>
+<form id="ufs-tracking-form" aria-label="Tracking #" class="uls-form" method="post" name="Tracking #" data-lookup-url="{{ route('track.lookup') }}" data-csrf="{{ csrf_token() }}" data-initial-code="{{ $initialCode ?? '' }}">
+@csrf
 <div class="uls-form-fields-wrapper uls-labels-">
 <div class="uls-field-type-text uls-field-group uls-column uls-field-group-name uls-col-70 uls-field-required">
-<label class="uls-field-label uls-screen-only" for="form-field-name">Tracking Code</label>
-<input class="uls-field uls-size-md uls-field-textual" id="form-field-name" name="form_fields[name]" placeholder="Enter your tracking #" required="required" size="1" type="text"/>
+<label class="uls-field-label uls-screen-only" for="ufs-tracking-input">Tracking Code</label>
+<input class="uls-field uls-size-md uls-field-textual" id="ufs-tracking-input" name="tracking_number" value="{{ $initialCode ?? '' }}" placeholder="Enter your tracking # (e.g. UFS-2026-849201)" required="required" size="1" type="text"/>
 </div>
 <div class="uls-field-group uls-column uls-field-type-submit uls-col-30 uls-form__buttons">
-<button class="uls-button uls-size-md" type="submit"><span class="uls-button-content-wrapper"> <span class="uls-button-text">Find Shipment</span> </span></button>
+<button class="uls-button uls-size-md" type="submit"><span class="uls-button-content-wrapper"> <span class="uls-button-text">Track Shipment</span> </span></button>
 </div>
 </div>
 </form>
+<div style="margin-top:16px;text-align:center;color:#cbd5e1;font-size:13px;">
+  Original Broker Authority Granted: <strong style="color:#fff;">{{ config('company.broker_authority_date') }}</strong> &bull;
+  USDOT Registration: <strong style="color:#fff;">{{ config('company.usdot_registration_date') }}</strong> &bull;
+  Official Line: <strong style="color:#FF8C20;">{{ config('company.phone') }}</strong>
+</div>
 </div>
 </div>
 </div>
@@ -50,7 +60,24 @@
 </div>
 </div>
 </section>
-</div><footer class="uls uls-66 uls-location-footer" data-uls-id="66" data-uls-post-type="uls_library" data-uls-type="footer">
+</div>
+
+<!-- Animated Barcode Scanner & Verification Modal -->
+<div class="ufs-scanner-overlay" id="ufs-scanner-overlay" role="dialog" aria-modal="true" aria-label="Scanning Shipment">
+  <div class="ufs-scanner-modal">
+    <div id="ufs-scanner-body"></div>
+  </div>
+</div>
+
+<!-- Live Verified Shipment Result Dashboard -->
+<section class="ufs-result-section" id="ufs-tracking-result" aria-live="polite">
+  <div class="ufs-container" id="ufs-tracking-result-inner"></div>
+</section>
+
+@include('partials.trust-strip')
+@include('partials.reviews-section')
+
+<footer class="uls uls-66 uls-location-footer" data-uls-id="66" data-uls-post-type="uls_library" data-uls-type="footer">
 <section class="uls-section uls-top-section uls-element uls-element-d5d3c13 uls-section-boxed uls-section-height-default uls-section-height-default" data-e-type="section" data-uls-id="d5d3c13" data-uls-settings='{"background_background":"classic"}' data-uls-type="section">
 <div class="uls-container uls-column-gap-default">
 <div class="uls-column uls-col-25 uls-top-column uls-element uls-element-4034951" data-e-type="column" data-uls-id="4034951" data-uls-type="column">
@@ -91,7 +118,7 @@
 <ul class="uls-icon-list-items">
 <li class="uls-icon-list-item">
 <span class="uls-icon-list-icon"><i aria-hidden="true" class="icon icon-Footer--phone-icon"></i></span>
-<span class="uls-icon-list-text">877.686.8505</span>
+<span class="uls-icon-list-text">{{ config('company.phone') }}</span>
 </li>
 <li class="uls-icon-list-item">
 <span class="uls-icon-list-icon"><i aria-hidden="true" class="icon icon-Footer--location-icon"></i></span>
@@ -231,7 +258,7 @@
 <div class="uls-widget-wrap uls-element-populated">
 <div class="uls-element uls-element-367be85 uls-widget uls-widget-text-editor" data-e-type="widget" data-uls-id="367be85" data-uls-type="widget" data-uls-widget="text-editor.default">
 <div class="uls-widget-container">
-<p>©2025 Universal Logistics Services</p>
+<p>©{{ date('Y') }} Universal Freight Systems &bull; Original Broker Authority: {{ config('company.broker_authority_date') }} &bull; USDOT: {{ config('company.usdot_registration_date') }}</p>
 <p><a href="{{ url('/universal-logistics-services-privacy-policy') }}">Privacy Policy</a><br/><br/><a href="{{ url('/sms-terms-and-conditions') }}">SMS Terms &amp;  Conditions</a></p>
 <p>Powered by <a href="http://n6marketing.com" rel="noopener" target="_blank">N6 Marketing</a></p>
 </div>
@@ -245,4 +272,5 @@
 
 @push('scripts')
   <script defer src="{{ asset('js/pages/track-your-shipment.js') }}"></script>
+  <script defer src="{{ asset('js/ufs-tracker.js') }}"></script>
 @endpush

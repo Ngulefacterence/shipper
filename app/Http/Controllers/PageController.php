@@ -2,13 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Review;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class PageController extends Controller
 {
     public function home(): View
     {
-        return view('pages.home');
+        $reviews = Schema::hasTable('reviews')
+            ? Review::approved()
+                ->orderByDesc('is_featured')
+                ->orderByDesc('reviewed_at')
+                ->take(6)
+                ->get()
+            : collect();
+
+        return view('pages.home', compact('reviews'));
     }
 
     public function about(): View
@@ -81,4 +91,3 @@ class PageController extends Controller
         return view('pages.case-studies.gm');
     }
 }
-
