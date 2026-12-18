@@ -1,0 +1,104 @@
+/* Unique stylesheet for page: eta-calculator */ .eta-banner {
+  background: linear-gradient(135deg, var(--color-navy-dark) 0%, var(--color-navy) 100%);
+  color: var(--color-white);
+  padding: 50px 20px;
+  text-align: center;
+}
+
+.eta-banner__logo {
+  max-width: 120px;
+  margin: 0 auto 14px;
+}
+
+.eta-banner h1 {
+  color: var(--color-white);
+  font-size: clamp(28px, 4vw, 42px);
+  margin-bottom: 10px;
+}
+
+.eta-banner p {
+  color: rgba(255, 255, 255, 0.88);
+  margin: 0;
+}
+
+.eta-workspace {
+  padding: 52px 0 80px;
+}
+
+.eta-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.eta-card, .eta-results {
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 28px;
+  box-shadow: var(--shadow-card);
+}
+
+.eta-field {
+  margin-bottom: 18px;
+}
+
+.eta-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.eta-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.eta-results h2 {
+  font-size: 24px;
+  margin-bottom: 18px;
+}
+
+.eta-results__empty {
+  color: var(--color-slate);
+  font-size: 15.5px;
+}
+
+.eta-stats {
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.eta-stats > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.eta-stats dt {
+  font-family: var(--font-heading);
+  color: var(--color-slate);
+}
+
+.eta-stats dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-navy);
+  text-align: right;
+}
+
+.eta-highlight {
+  color: var(--color-orange) !important;
+  font-size: 18px;
+}
+
+@media (max-width: 860px) {
+  .eta-grid, .eta-row {
+    grid-template-columns: 1fr;
+  }
+}
