@@ -105,6 +105,32 @@
     <div>
         <div class="admin-card">
             <div class="admin-card-header">
+                <h2 class="admin-card-title">Map Location Visibility</h2>
+                <span class="badge {{ $shipment->show_other_locations ? 'badge-approved' : 'badge-mode' }}">
+                    {{ $shipment->show_other_locations ? 'All Locations Shown' : 'Current Location Only' }}
+                </span>
+            </div>
+            <div class="admin-card-body">
+                <p style="margin:0 0 14px;font-size:13px;color:#475569;line-height:1.55;">
+                    @if ($shipment->show_other_locations)
+                        Customers tracking <strong>{{ $shipment->tracking_number }}</strong> can view the <strong>Current Location</strong>, <strong>Full Route</strong>, <strong>Origin</strong>, <strong>Destination</strong>, and all <strong>Milestone Stops</strong> on the map.
+                    @else
+                        Customers tracking <strong>{{ $shipment->tracking_number }}</strong> can only see the <strong>Current Location</strong> on the map. Other locations are hidden.
+                    @endif
+                </p>
+                <form method="POST" action="{{ route('admin.shipments.map-visibility', $shipment) }}">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="show_other_locations" value="{{ $shipment->show_other_locations ? '0' : '1' }}">
+                    <button type="submit" class="btn {{ $shipment->show_other_locations ? 'btn-outline' : 'btn-orange' }}" style="width:100%;">
+                        {{ $shipment->show_other_locations ? 'Restrict to Current Location Only' : 'Allow Other Locations on Map' }}
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-card-header">
                 <h2 class="admin-card-title">Update Status &amp; Add Milestone</h2>
             </div>
             <div class="admin-card-body">

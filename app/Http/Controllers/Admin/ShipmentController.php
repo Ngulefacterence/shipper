@@ -70,6 +70,7 @@ class ShipmentController extends Controller
 
         $validated['current_location'] = ! empty($validated['current_location']) ? $validated['current_location'] : $validated['origin'];
         $validated['dispatch_date'] = ! empty($validated['dispatch_date']) ? $validated['dispatch_date'] : now()->toDateString();
+        $validated['show_other_locations'] = $request->boolean('show_other_locations');
 
         $shipment = Shipment::create($validated);
 
@@ -122,6 +123,7 @@ class ShipmentController extends Controller
         }
 
         unset($validated['image']);
+        $validated['show_other_locations'] = $request->boolean('show_other_locations');
 
         $shipment->update($validated);
 
@@ -163,6 +165,21 @@ class ShipmentController extends Controller
         return redirect()
             ->route('admin.shipments.show', $shipment)
             ->with('status', 'Tracking milestone added and shipment status updated.');
+    }
+
+    public function toggleMapLocations(Request $request, Shipment $shipment): RedirectResponse
+    {
+        $show = $request->has('show_other_locations')
+            ? $request->boolean('show_other_locations')
+            : ! $shipment->show_other_locations;
+
+        $shipment->update(['show_other_locations' => $show]);
+
+        $message = $show
+            ? "Other locations (Origin, Destination & milestone stops) are now allowed on the tracking map for {$shipment->tracking_number}."
+            : "Map for {$shipment->tracking_number} is now restricted to Current Location only.";
+
+        return back()->with('status', $message);
     }
 
     public function receipt(Shipment $shipment): View
@@ -213,6 +230,7 @@ class ShipmentController extends Controller
             'recipient_phone' => ['nullable', 'string', 'max:60'],
             'destination' => ['required', 'string', 'max:255'],
             'current_location' => ['nullable', 'string', 'max:255'],
+            'show_other_locations' => ['nullable', 'boolean'],
             'dispatch_date' => ['nullable', 'date'],
             'estimated_delivery_date' => ['nullable', 'date'],
             'delivery_label' => ['nullable', 'string', 'max:160'],

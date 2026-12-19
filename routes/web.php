@@ -49,6 +49,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('shipments', AdminShipmentController::class);
         Route::post('/shipments/{shipment}/status', [AdminShipmentController::class, 'updateStatus'])
             ->name('shipments.status');
+        Route::patch('/shipments/{shipment}/map-visibility', [AdminShipmentController::class, 'toggleMapLocations'])
+            ->name('shipments.map-visibility');
         Route::get('/shipments/{shipment}/receipt', [AdminShipmentController::class, 'receipt'])
             ->name('shipments.receipt');
 

@@ -60,6 +60,7 @@ class TrackingController extends Controller
                 'recipient_phone' => $shipment->recipient_phone,
                 'destination' => $shipment->destination,
                 'current_location' => $shipment->current_location,
+                'show_other_locations' => (bool) $shipment->show_other_locations,
                 'dispatch_date' => $shipment->dispatch_date?->format('F j, Y'),
                 'estimated_delivery_date' => $shipment->estimated_delivery_date?->format('F j, Y'),
                 'delivery_label' => $shipment->delivery_label,
@@ -90,4 +91,3 @@ class TrackingController extends Controller
         return view('receipts.shipment', compact('shipment'));
     }
 }
-

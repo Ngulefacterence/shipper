@@ -67,6 +67,7 @@ class Shipment extends Model
         'recipient_phone',
         'destination',
         'current_location',
+        'show_other_locations',
         'dispatch_date',
         'estimated_delivery_date',
         'delivery_label',
@@ -83,6 +84,7 @@ class Shipment extends Model
             'estimated_delivery_date' => 'date',
             'refundable_fee_amount' => 'decimal:2',
             'quantity' => 'integer',
+            'show_other_locations' => 'boolean',
         ];
     }
 
@@ -185,4 +187,3 @@ Original Broker Authority Granted: May 27, 2003 | USDOT Registration: November 1
 EOT;
     }
 }
-

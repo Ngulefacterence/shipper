@@ -39,6 +39,7 @@
                     <th>Client &amp; Route</th>
                     <th>Mode</th>
                     <th>Status</th>
+                    <th>Map View</th>
                     <th>Refundable Fee</th>
                     <th>Actions</th>
                 </tr>
@@ -70,6 +71,16 @@
                         <td><span class="badge badge-mode">{{ $shipment->freight_mode_label }}</span></td>
                         <td><span class="badge badge-{{ $shipment->status }}">{{ $shipment->status_label }}</span></td>
                         <td>
+                            <form method="POST" action="{{ route('admin.shipments.map-visibility', $shipment) }}">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="show_other_locations" value="{{ $shipment->show_other_locations ? '0' : '1' }}">
+                                <button type="submit" class="badge {{ $shipment->show_other_locations ? 'badge-approved' : 'badge-mode' }}" style="border:0;cursor:pointer;" title="Click to toggle map location visibility for {{ $shipment->tracking_number }}">
+                                    {{ $shipment->show_other_locations ? 'All Locations' : 'Current Only' }}
+                                </button>
+                            </form>
+                        </td>
+                        <td>
                             @if ($shipment->refundable_fee_amount)
                                 <div style="font-weight:700;">${{ number_format((float) $shipment->refundable_fee_amount, 2) }}</div>
                                 <div style="font-size:11px;color:#64748b;">{{ ucfirst(str_replace('_', ' ', $shipment->refundable_fee_status)) }}</div>
@@ -92,7 +103,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" style="text-align:center;padding:34px;color:#64748b;">
+                        <td colspan="9" style="text-align:center;padding:34px;color:#64748b;">
                             No shipments found. <a href="{{ route('admin.shipments.create') }}">Create a new shipment</a>.
                         </td>
                     </tr>

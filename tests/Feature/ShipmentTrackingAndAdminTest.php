@@ -60,6 +60,7 @@ class ShipmentTrackingAndAdminTest extends TestCase
             ->assertJsonPath('found', true)
             ->assertJsonPath('shipment.tracking_number', 'UFS-2026-849201')
             ->assertJsonPath('shipment.status', 'in_transit')
+            ->assertJsonPath('shipment.show_other_locations', false)
             ->assertJsonPath('company.phone', '+1 (937) 965-5387')
             ->assertJsonPath('company.broker_authority_date', 'May 27, 2003')
             ->assertJsonPath('company.usdot_registration_date', 'November 19, 2011');
@@ -199,5 +200,40 @@ class ShipmentTrackingAndAdminTest extends TestCase
             ->assertRedirect(route('admin.reviews.index'));
 
         $this->assertDatabaseMissing('reviews', ['id' => $review->id]);
+    }
+
+    public function test_admin_can_toggle_other_locations_visibility_per_tracking_number(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::where('email', 'admin@ufsystems.com')->firstOrFail();
+        $shipment = Shipment::where('tracking_number', 'UFS-2026-849201')->firstOrFail();
+
+        $this->assertFalse($shipment->show_other_locations);
+
+        // Admin enables other locations for this tracking number
+        $this->actingAs($admin)
+            ->patch(route('admin.shipments.map-visibility', $shipment), [
+                'show_other_locations' => '1',
+            ])
+            ->assertRedirect();
+
+        $this->assertTrue($shipment->fresh()->show_other_locations);
+
+        $this->postJson('/track-your-shipment/lookup', [
+            'tracking_number' => 'UFS-2026-849201',
+        ])->assertOk()->assertJsonPath('shipment.show_other_locations', true);
+
+        // Admin restricts back to current location only
+        $this->actingAs($admin)
+            ->patch(route('admin.shipments.map-visibility', $shipment), [
+                'show_other_locations' => '0',
+            ])
+            ->assertRedirect();
+
+        $this->assertFalse($shipment->fresh()->show_other_locations);
+
+        $this->postJson('/track-your-shipment/lookup', [
+            'tracking_number' => 'UFS-2026-849201',
+        ])->assertOk()->assertJsonPath('shipment.show_other_locations', false);
     }
 }

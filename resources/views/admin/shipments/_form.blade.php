@@ -145,6 +145,18 @@
                value="{{ old('current_location', $shipment->current_location ?? '') }}" placeholder="Defaults to Origin">
     </div>
 
+    <div class="form-group full">
+        <label style="display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:12px;background:#f8fafd;border:1.5px solid #dbe3ee;cursor:pointer;">
+            <input type="checkbox" name="show_other_locations" value="1"
+                   style="width:18px;height:18px;margin-top:2px;accent-color:#0f3c69;flex-shrink:0;"
+                   @checked(old('show_other_locations', $shipment->show_other_locations ?? false))>
+            <span>
+                <span style="display:block;font-weight:700;font-size:13.5px;color:#091f38;">Allow Other Locations on Tracking Map</span>
+                <span style="display:block;font-size:12.5px;color:#64748b;margin-top:2px;">When disabled (default), customers only see the <strong>Current Location</strong> pin on Google Maps. When enabled, they can also view the <strong>Full Route</strong>, <strong>Origin</strong>, <strong>Destination</strong>, and all <strong>Milestone Stops</strong> on the map.</span>
+            </span>
+        </label>
+    </div>
+
     <div class="form-group">
         <label class="form-label" for="dispatch_date">Dispatch Date</label>
         <input id="dispatch_date" name="dispatch_date" type="date" class="form-control"
