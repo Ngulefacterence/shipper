@@ -75,10 +75,13 @@
     </div>
 
     <div class="form-group full">
-        <label class="form-label" for="image">Upload Package / Shipment Photo (Included on Tracking &amp; Printable Receipt)</label>
-        <input id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp" class="form-control">
-        <div id="image-preview-wrap" style="margin-top:10px;{{ ($editing && $shipment->image_url) ? '' : 'display:none;' }}">
-            <img id="image-preview" src="{{ $editing && $shipment->image_url ? $shipment->image_url : '' }}" alt="Shipment Preview" style="max-height:180px;border-radius:10px;border:1px solid #cbd5e1;">
+        <label class="form-label" for="image">Upload Package / Shipment Photo (Displayed on Live Tracking &amp; Official Receipt)</label>
+        <div class="upload-dropzone">
+            <div style="margin-bottom:8px;color:#0f3c69;font-weight:700;font-size:14px;">Select a high-resolution package image (JPG, PNG, WEBP — max 5MB)</div>
+            <input id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp" class="form-control" style="max-width:420px;margin:0 auto;">
+            <div id="image-preview-wrap" style="margin-top:14px;{{ ($editing && $shipment->image_url) ? '' : 'display:none;' }}">
+                <img id="image-preview" src="{{ $editing && $shipment->image_url ? $shipment->image_url : '' }}" alt="Shipment Preview" style="max-height:200px;border-radius:12px;border:1px solid #cbd5e1;box-shadow:0 8px 20px rgba(0,0,0,0.08);">
+            </div>
         </div>
     </div>
 </div>

@@ -4,11 +4,18 @@
 @section('page_title', 'Shipment: '.$shipment->tracking_number)
 
 @section('content')
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
-    <a href="{{ route('admin.shipments.index') }}" class="btn btn-outline btn-sm">&larr; All Shipments</a>
-    <a href="{{ route('admin.shipments.edit', $shipment) }}" class="btn btn-outline btn-sm">Edit Details</a>
-    <a href="{{ route('admin.shipments.receipt', $shipment) }}" target="_blank" class="btn btn-primary btn-sm">Print Official Receipt</a>
-    <a href="{{ route('track-shipment', ['code' => $shipment->tracking_number]) }}" target="_blank" class="btn btn-orange btn-sm">Preview Live Tracking Page</a>
+<div class="dash-hero" style="padding:22px 28px;margin-bottom:22px;">
+    <div style="position:relative;z-index:2;">
+        <div class="dash-hero-kicker"><span class="live-dot"></span> {{ $shipment->freight_mode_label }} &bull; {{ $shipment->package_category }}</div>
+        <h2 style="font-family:monospace;letter-spacing:1.2px;margin-bottom:4px;">{{ $shipment->tracking_number }}</h2>
+        <p>{{ $shipment->item_name }} &mdash; {{ $shipment->origin }} &rarr; {{ $shipment->destination }}</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:2;">
+        <a href="{{ route('admin.shipments.index') }}" class="btn btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.2);">&larr; All Shipments</a>
+        <a href="{{ route('admin.shipments.edit', $shipment) }}" class="btn btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.2);">Edit Details</a>
+        <a href="{{ route('admin.shipments.receipt', $shipment) }}" target="_blank" class="btn btn-primary btn-sm" style="border:1px solid rgba(255,255,255,0.25);">Print Receipt</a>
+        <a href="{{ route('track-shipment', ['code' => $shipment->tracking_number]) }}" target="_blank" class="btn btn-orange btn-sm">Live Tracking &rarr;</a>
+    </div>
 </div>
 
 <div class="two-col-grid">

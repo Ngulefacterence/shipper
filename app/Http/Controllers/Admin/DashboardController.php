@@ -11,8 +11,10 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
+        $total = Shipment::count();
+
         $stats = [
-            'total_shipments' => Shipment::count(),
+            'total_shipments' => $total,
             'in_transit' => Shipment::whereIn('status', ['picked_up', 'in_transit', 'customs_clearance', 'out_for_delivery'])->count(),
             'pending' => Shipment::where('status', 'pending')->count(),
             'delivered' => Shipment::where('status', 'delivered')->count(),
@@ -21,10 +23,15 @@ class DashboardController extends Controller
             'pending_reviews' => Review::where('status', 'pending')->count(),
         ];
 
-        $recentShipments = Shipment::latest()->take(6)->get();
-        $recentReviews = Review::latest()->take(5)->get();
+        $modes = [
+            'land' => Shipment::where('freight_mode', 'land')->count(),
+            'air' => Shipment::where('freight_mode', 'air')->count(),
+            'sea' => Shipment::where('freight_mode', 'sea')->count(),
+        ];
 
-        return view('admin.dashboard', compact('stats', 'recentShipments', 'recentReviews'));
+        $recentShipments = Shipment::latest()->take(6)->get();
+        $recentReviews = Review::latest()->take(4)->get();
+
+        return view('admin.dashboard', compact('stats', 'modes', 'recentShipments', 'recentReviews'));
     }
 }
-
