@@ -201,7 +201,13 @@
         <div class="admin-card">
             <div class="admin-card-header">
                 <h2 class="admin-card-title">Dynamic Client Email Notification (Ready to Copy / Send)</h2>
-                <button type="button" class="btn btn-orange btn-sm" id="copy-email-btn">Copy Email Message</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <form method="POST" action="{{ route('admin.shipments.resend-email', $shipment) }}">
+                        @csrf
+                        <button type="submit" class="btn btn-primary btn-sm">Resend Email Now</button>
+                    </form>
+                    <button type="button" class="btn btn-orange btn-sm" id="copy-email-btn">Copy Email Message</button>
+                </div>
             </div>
             <div class="admin-card-body">
                 <p style="margin:0 0 12px;font-size:12.5px;color:#64748b;">

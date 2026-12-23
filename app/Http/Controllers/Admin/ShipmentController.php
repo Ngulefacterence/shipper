@@ -276,6 +276,24 @@ class ShipmentController extends Controller
         return back()->with('status', 'Document removed from the Document Centre.');
     }
 
+    public function resendEmail(Shipment $shipment): RedirectResponse
+    {
+        $sent = $this->sendClientNotification(
+            $shipment->recipient_email,
+            new ShipmentCreatedMail($shipment),
+            'shipment_created_resend',
+            $shipment->tracking_number
+        );
+
+        if ($sent) {
+            return back()->with('status', "Confirmation email resent successfully to {$shipment->recipient_email}.");
+        }
+
+        return back()->withErrors([
+            'mail' => "Could not send email to {$shipment->recipient_email}. Please verify your SMTP username/password in cPanel and .env, then check storage/logs/laravel.log.",
+        ]);
+    }
+
     public function toggleMapLocations(Request $request, Shipment $shipment): RedirectResponse
     {
         $show = $request->has('show_other_locations')
