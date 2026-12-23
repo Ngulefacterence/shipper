@@ -203,6 +203,7 @@ class Shipment extends Model
         $trackingUrl = route('track-shipment', ['code' => $this->tracking_number]);
         $companyName = config('company.name');
         $phone = config('company.phone');
+        $email = config('company.email');
 
         return <<<EOT
 Subject: {$this->email_subject}
@@ -215,10 +216,11 @@ We are pleased to introduce ourselves as an experienced transportation and logis
 
 Your shipment for "{$this->item_name}" ({$this->freight_mode_label}) from {$this->origin} to {$this->destination} has been registered in our official tracking system.
 
-Please kindly find your tracking code and our official website below. Copy the tracking code, click on the link, and track your shipment. Once all information is confirmed correct, please get back to us through email.
+Please kindly find your tracking code and our official website below. Copy the tracking code, click on the link, and track your shipment. Once all information is confirmed correct, please reply directly to this email or get back to us at {$email}.
 
 Tracking Code: {$this->tracking_number}
 Official Tracking Link: {$trackingUrl}
+Official Reply Email: {$email}
 Official Customer Line: {$phone}
 
 Thank you for trusting us with your delivery. Our Customer Support team is available around the clock to assist you every step of the way.

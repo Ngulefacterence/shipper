@@ -75,6 +75,10 @@
                                 <a href="{{ route('track-shipment', ['code' => $shipment->tracking_number]) }}" style="display:inline-block;background:#FF8C20;color:#ffffff;text-decoration:none;font-weight:700;font-size:14.5px;padding:13px 30px;border-radius:50px;">Track Live Shipment</a>
                             </div>
 
+                            <p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#334155;">
+                                Once you have reviewed and confirmed these details, please reply directly to this email or get back to us at <a href="mailto:{{ config('company.email') }}" style="color:#0F3C69;font-weight:700;text-decoration:none;">{{ config('company.email') }}</a> if you have any questions or need assistance.
+                            </p>
+
                             <p style="margin:22px 0 4px;font-size:14.5px;font-weight:700;color:#0F3C69;">Customer Support Team</p>
                             <p style="margin:0;font-size:14.5px;font-weight:700;color:#FF8C20;">{{ config('company.name') }}</p>
                             <p style="margin:6px 0 0;font-size:12.5px;color:#64748b;">Official Line: {{ config('company.phone') }} &bull; {{ config('company.email') }}</p>

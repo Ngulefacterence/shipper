@@ -47,7 +47,7 @@ return [
             'password' => env('MAIL_PASSWORD'),
             'timeout' => 30,
             'verify_peer' => filter_var(env('MAIL_VERIFY_PEER', true), FILTER_VALIDATE_BOOLEAN),
-            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'https://universalfreightsystem.com'), PHP_URL_HOST) ?: 'universalfreightsystem.com'),
         ],
 
         'ses' => [

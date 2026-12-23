@@ -41,7 +41,7 @@
                             </div>
 
                             <p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#334155;">
-                                Please kindly find your tracking code and our official website below. Copy the tracking code, click on the link, and track your shipment. Once all information is confirmed correct, please get back to us through email.
+                                Please kindly find your tracking code and our official website below. Copy the tracking code, click on the link, and track your shipment. Once all information is confirmed correct, please reply directly to this email or get back to us at <a href="mailto:{{ config('company.email') }}" style="color:#0F3C69;font-weight:700;text-decoration:none;">{{ config('company.email') }}</a>.
                             </p>
 
                             <div style="background:#091f38;border-radius:10px;padding:24px;text-align:center;margin:24px 0;">
@@ -51,12 +51,12 @@
                             </div>
 
                             <p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#334155;">
-                                Thank you for choosing {{ config('company.name') }}. If you have any questions or need assistance, our Customer Support team is always available to help.
+                                Thank you for choosing {{ config('company.name') }}. If you have any questions or need assistance, simply reply to <a href="mailto:{{ config('company.email') }}" style="color:#0F3C69;font-weight:700;text-decoration:none;">{{ config('company.email') }}</a>—our Customer Support team is always available to help.
                             </p>
 
                             <p style="margin:24px 0 4px;font-size:15px;font-weight:700;color:#0F3C69;">Customer Support Team</p>
                             <p style="margin:0;font-size:15px;font-weight:700;color:#FF8C20;">{{ config('company.name') }}</p>
-                            <p style="margin:6px 0 0;font-size:13px;color:#64748b;">Official Line: {{ config('company.phone') }}</p>
+                            <p style="margin:6px 0 0;font-size:13px;color:#64748b;">Official Line: {{ config('company.phone') }} &bull; Email: <a href="mailto:{{ config('company.email') }}" style="color:#64748b;text-decoration:none;">{{ config('company.email') }}</a></p>
                         </td>
                     </tr>
                     <tr>
