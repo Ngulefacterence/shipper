@@ -205,7 +205,7 @@
             </div>
             <div class="admin-card-body">
                 <p style="margin:0 0 12px;font-size:12.5px;color:#64748b;">
-                    Automated SMTP sending is currently commented out in <code>ShipmentController@store</code> as requested. You can copy this dynamically generated message below and send it directly to <strong>{{ $shipment->recipient_email }}</strong>.
+                    Automatic email notifications are active for <strong>{{ $shipment->recipient_email }}</strong> whenever a shipment is created, its status/location changes, or delivery is confirmed. You can also copy this formatted message below anytime.
                 </p>
                 <div class="email-preview-box" id="client-email-body">{{ $shipment->formatted_email_body }}</div>
             </div>

@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\DeliveryConfirmedMail;
 use App\Models\Review;
 use App\Models\Shipment;
 use App\Models\ShipmentDocument;
 use App\Models\Vehicle;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -195,14 +198,17 @@ class TrackingController extends Controller
             'occurred_at' => now(),
         ]);
 
-        // =========================================================================
-        // CUSTOMER / ADMIN EMAIL NOTIFICATION — FINAL DELIVERY CONFIRMED
-        // (Commented out until SMTP / mail service is configured in .env)
-        // Mail::to($shipment->recipient_email)->send(new DeliveryConfirmedMail($shipment));
-        // =========================================================================
+        $emailSent = false;
+        try {
+            Mail::to($shipment->recipient_email)->send(new DeliveryConfirmedMail($shipment));
+            $emailSent = true;
+        } catch (\Throwable $e) {
+            Log::warning("Failed to send delivery_confirmed email for {$shipment->tracking_number} to {$shipment->recipient_email}: {$e->getMessage()}");
+        }
 
         return response()->json([
             'confirmed' => true,
+            'email_sent' => $emailSent,
             'confirmed_by_name' => $shipment->confirmed_by_name,
             'confirmed_by_customer_at' => $shipment->confirmed_by_customer_at->format('F j, Y • g:i A'),
             'confirmed_by_note' => $shipment->confirmed_by_note,

@@ -2,12 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Mail\DeliveryConfirmedMail;
+use App\Mail\ShipmentCreatedMail;
+use App\Mail\ShipmentStatusUpdatedMail;
 use App\Models\Review;
 use App\Models\Shipment;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -287,5 +291,59 @@ class ShipmentTrackingAndAdminTest extends TestCase
 
         $this->assertNotNull($puppy->fresh()->confirmed_by_customer_at);
         $this->assertSame('delivered', $puppy->fresh()->status);
+    }
+
+    public function test_customer_email_notifications_are_sent_on_create_update_and_confirmation(): void
+    {
+        Mail::fake();
+        $this->seed(DatabaseSeeder::class);
+
+        $admin = User::where('email', 'admin@ufsystems.com')->firstOrFail();
+
+        // 1. Create shipment -> sends ShipmentCreatedMail
+        $this->actingAs($admin)->post('/admin/shipments', [
+            'tracking_number' => 'UFS-2026-MAIL01',
+            'item_name' => 'Golden Retriever Puppy',
+            'package_category' => 'Live Animal / Pet Transport',
+            'freight_mode' => 'land',
+            'status' => 'pending',
+            'quantity' => 1,
+            'sender_name' => 'Meadowbrook Kennels',
+            'origin' => 'Dayton, OH',
+            'recipient_name' => 'Alice Morgan',
+            'recipient_email' => 'alice.morgan@example.com',
+            'destination' => 'Nashville, TN',
+            'refundable_fee_status' => 'none',
+        ])->assertRedirect();
+
+        $shipment = Shipment::where('tracking_number', 'UFS-2026-MAIL01')->firstOrFail();
+
+        Mail::assertSent(ShipmentCreatedMail::class, function ($mail) use ($shipment) {
+            return $mail->hasTo('alice.morgan@example.com')
+                && $mail->shipment->id === $shipment->id;
+        });
+
+        // 2. Add checkpoint / status change -> sends ShipmentStatusUpdatedMail
+        $this->actingAs($admin)->post(route('admin.shipments.status', $shipment), [
+            'status' => 'in_transit',
+            'location' => 'Louisville, KY',
+            'remark' => 'Welfare stop completed.',
+        ])->assertRedirect();
+
+        Mail::assertSent(ShipmentStatusUpdatedMail::class, function ($mail) use ($shipment) {
+            return $mail->hasTo('alice.morgan@example.com')
+                && $mail->shipment->id === $shipment->id;
+        });
+
+        // 3. Customer confirms final delivery -> sends DeliveryConfirmedMail
+        $this->postJson(route('track.confirm-delivery', $shipment->tracking_number), [
+            'confirmed_by_name' => 'Alice Morgan',
+            'confirmed_by_note' => 'Arrived safely!',
+        ])->assertOk()->assertJsonPath('email_sent', true);
+
+        Mail::assertSent(DeliveryConfirmedMail::class, function ($mail) use ($shipment) {
+            return $mail->hasTo('alice.morgan@example.com')
+                && $mail->shipment->id === $shipment->id;
+        });
     }
 }

@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Mail\ShipmentCreatedMail;
+use App\Mail\ShipmentStatusUpdatedMail;
 use App\Models\Driver;
 use App\Models\Shipment;
 use App\Models\ShipmentDocument;
 use App\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -90,17 +92,20 @@ class ShipmentController extends Controller
             'occurred_at' => now(),
         ]);
 
-        // =========================================================================
-        // CUSTOMER EMAIL NOTIFICATION — SHIPMENT CREATED
-        // (Commented out until SMTP / mail service is configured in .env)
-        // Once mail is purchased & configured, uncomment the line below:
-        //
-        // Mail::to($shipment->recipient_email)->send(new ShipmentCreatedMail($shipment));
-        // =========================================================================
+        $emailSent = $this->sendClientNotification(
+            $shipment->recipient_email,
+            new ShipmentCreatedMail($shipment),
+            'shipment_created',
+            $shipment->tracking_number
+        );
+
+        $flash = $emailSent
+            ? "Shipment {$shipment->tracking_number} created and confirmation email sent to {$shipment->recipient_email}!"
+            : "Shipment {$shipment->tracking_number} created successfully! Automatic email could not be sent right now (check storage/logs/laravel.log) — you can copy the message below.";
 
         return redirect()
             ->route('admin.shipments.show', $shipment)
-            ->with('status', "Shipment {$shipment->tracking_number} created successfully! You can assign checkpoints, upload veterinary documents, or print the receipt below.");
+            ->with('status', $flash);
     }
 
     public function show(Shipment $shipment): View
@@ -140,8 +145,9 @@ class ShipmentController extends Controller
 
         $shipment->update($validated);
 
+        $emailNote = '';
         if ($previousStatus !== $shipment->status || $previousLocation !== $shipment->current_location) {
-            $shipment->updates()->create([
+            $updateRecord = $shipment->updates()->create([
                 'status' => $shipment->status,
                 'location' => $shipment->current_location ?: $shipment->destination,
                 'latitude' => $shipment->current_lat,
@@ -150,16 +156,21 @@ class ShipmentController extends Controller
                 'occurred_at' => now(),
             ]);
 
-            // =========================================================================
-            // CUSTOMER EMAIL NOTIFICATION — SHIPMENT UPDATED
-            // (Commented out until SMTP / mail service is configured in .env)
-            // Mail::to($shipment->recipient_email)->send(new ShipmentStatusUpdatedMail($shipment));
-            // =========================================================================
+            $emailSent = $this->sendClientNotification(
+                $shipment->recipient_email,
+                new ShipmentStatusUpdatedMail($shipment, $updateRecord),
+                'shipment_updated',
+                $shipment->tracking_number
+            );
+
+            $emailNote = $emailSent
+                ? " Update email sent to {$shipment->recipient_email}."
+                : ' (Email notification could not be sent — check logs.)';
         }
 
         return redirect()
             ->route('admin.shipments.show', $shipment)
-            ->with('status', "Shipment {$shipment->tracking_number} updated successfully.");
+            ->with('status', "Shipment {$shipment->tracking_number} updated successfully.{$emailNote}");
     }
 
     public function updateStatus(Request $request, Shipment $shipment): RedirectResponse
@@ -201,7 +212,7 @@ class ShipmentController extends Controller
 
         $shipment->update($shipmentUpdates);
 
-        $shipment->updates()->create([
+        $updateRecord = $shipment->updates()->create([
             'status' => $validated['status'],
             'location' => $validated['location'],
             'remark' => $validated['remark'] ?: 'Status updated to '.Shipment::STATUSES[$validated['status']].'.',
@@ -211,17 +222,20 @@ class ShipmentController extends Controller
             'occurred_at' => $validated['occurred_at'] ?? now(),
         ]);
 
-        // =========================================================================
-        // CUSTOMER EMAIL NOTIFICATION — STATUS / LOCATION CHECKPOINT ADDED
-        // (Commented out until SMTP / mail service is configured in .env)
-        // Send automatic update when transportation status, location, or photo changes:
-        //
-        // Mail::to($shipment->recipient_email)->send(new ShipmentStatusUpdatedMail($shipment));
-        // =========================================================================
+        $emailSent = $this->sendClientNotification(
+            $shipment->recipient_email,
+            new ShipmentStatusUpdatedMail($shipment, $updateRecord),
+            'checkpoint_added',
+            $shipment->tracking_number
+        );
+
+        $flash = $emailSent
+            ? "Journey checkpoint logged and update email sent to {$shipment->recipient_email}."
+            : 'Journey checkpoint logged and shipment status updated. (Email could not be sent — check logs.)';
 
         return redirect()
             ->route('admin.shipments.show', $shipment)
-            ->with('status', 'Journey checkpoint logged and shipment status updated.');
+            ->with('status', $flash);
     }
 
     public function storeDocument(Request $request, Shipment $shipment): RedirectResponse
@@ -308,6 +322,19 @@ class ShipmentController extends Controller
         return redirect()
             ->route('admin.shipments.index')
             ->with('status', "Shipment {$code} has been deleted.");
+    }
+
+    private function sendClientNotification(string $recipientEmail, object $mailable, string $event, string $trackingNumber): bool
+    {
+        try {
+            Mail::to($recipientEmail)->send($mailable);
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::warning("Failed to send {$event} email for {$trackingNumber} to {$recipientEmail}: {$e->getMessage()}");
+
+            return false;
+        }
     }
 
     private function validateShipment(Request $request, ?int $ignoreId = null): array
