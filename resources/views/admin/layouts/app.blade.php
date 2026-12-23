@@ -14,6 +14,8 @@
 <body class="admin-body">
 @php
     $navShipmentCount = \App\Models\Shipment::count();
+    $navVehicleCount = \App\Models\Vehicle::count();
+    $navDriverCount = \App\Models\Driver::count();
     $navPendingReviews = \App\Models\Review::where('status', 'pending')->count();
     $userName = auth()->user()->name ?? 'Admin';
     $initials = collect(explode(' ', $userName))->map(fn ($p) => strtoupper(substr($p, 0, 1)))->take(2)->implode('');
@@ -56,6 +58,22 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
                     <span>New Shipment</span>
                 </span>
+            </a>
+
+            <div class="admin-nav-label">Fleet &amp; Dispatch</div>
+            <a href="{{ route('admin.vehicles.index') }}" class="admin-nav-link {{ request()->routeIs('admin.vehicles.*') ? 'active' : '' }}">
+                <span class="admin-nav-link-left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                    <span>Vehicle Fleet</span>
+                </span>
+                <span class="nav-count">{{ $navVehicleCount }}</span>
+            </a>
+            <a href="{{ route('admin.drivers.index') }}" class="admin-nav-link {{ request()->routeIs('admin.drivers.*') ? 'active' : '' }}">
+                <span class="admin-nav-link-left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>Drivers &amp; Handlers</span>
+                </span>
+                <span class="nav-count">{{ $navDriverCount }}</span>
             </a>
 
             <div class="admin-nav-label">Reputation</div>

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -51,9 +52,12 @@ class Shipment extends Model
         'tracking_number',
         'item_name',
         'package_category',
+        'pet_breed',
         'description',
         'freight_mode',
         'status',
+        'vehicle_id',
+        'driver_id',
         'image_path',
         'weight',
         'dimensions',
@@ -62,19 +66,35 @@ class Shipment extends Model
         'sender_email',
         'sender_phone',
         'origin',
+        'origin_lat',
+        'origin_lng',
         'recipient_name',
         'recipient_email',
         'recipient_phone',
         'destination',
+        'destination_lat',
+        'destination_lng',
         'current_location',
+        'current_lat',
+        'current_lng',
+        'current_speed',
+        'distance_remaining',
         'show_other_locations',
         'dispatch_date',
         'estimated_delivery_date',
+        'estimated_arrival_time',
+        'delay_notice',
         'delivery_label',
         'refundable_fee_amount',
         'refundable_fee_status',
         'refundable_fee_note',
         'notes',
+        'temperature_range',
+        'last_welfare_check_at',
+        'welfare_notes',
+        'confirmed_by_customer_at',
+        'confirmed_by_name',
+        'confirmed_by_note',
     ];
 
     protected function casts(): array
@@ -82,10 +102,33 @@ class Shipment extends Model
         return [
             'dispatch_date' => 'date',
             'estimated_delivery_date' => 'date',
+            'last_welfare_check_at' => 'datetime',
+            'confirmed_by_customer_at' => 'datetime',
             'refundable_fee_amount' => 'decimal:2',
             'quantity' => 'integer',
             'show_other_locations' => 'boolean',
+            'origin_lat' => 'float',
+            'origin_lng' => 'float',
+            'destination_lat' => 'float',
+            'destination_lng' => 'float',
+            'current_lat' => 'float',
+            'current_lng' => 'float',
         ];
+    }
+
+    public function vehicle(): BelongsTo
+    {
+        return $this->belongsTo(Vehicle::class);
+    }
+
+    public function driver(): BelongsTo
+    {
+        return $this->belongsTo(Driver::class);
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(ShipmentDocument::class)->orderByDesc('issued_at')->orderByDesc('id');
     }
 
     public function updates(): HasMany

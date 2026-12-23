@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ShipmentUpdate extends Model
 {
@@ -15,6 +17,9 @@ class ShipmentUpdate extends Model
         'status',
         'location',
         'remark',
+        'photo_path',
+        'latitude',
+        'longitude',
         'occurred_at',
     ];
 
@@ -22,7 +27,22 @@ class ShipmentUpdate extends Model
     {
         return [
             'occurred_at' => 'datetime',
+            'latitude' => 'float',
+            'longitude' => 'float',
         ];
+    }
+
+    public function getPhotoUrlAttribute(): ?string
+    {
+        if (! $this->photo_path) {
+            return null;
+        }
+
+        if (Str::startsWith($this->photo_path, ['http://', 'https://', '/'])) {
+            return $this->photo_path;
+        }
+
+        return Storage::disk('public')->url($this->photo_path);
     }
 
     public function shipment(): BelongsTo
@@ -35,4 +55,3 @@ class ShipmentUpdate extends Model
         return Shipment::STATUSES[$this->status] ?? ucfirst(str_replace('_', ' ', $this->status));
     }
 }
-

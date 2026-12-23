@@ -81,6 +81,18 @@
         <div class="stat-value">{{ $stats['approved_reviews'] }}</div>
         <div class="stat-sub">Published client testimonials</div>
     </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+            </div>
+            <span class="stat-pill">{{ $stats['total_drivers'] ?? 0 }} drivers</span>
+        </div>
+        <div class="stat-label">Fleet Vehicles</div>
+        <div class="stat-value">{{ $stats['total_vehicles'] ?? 0 }}</div>
+        <div class="stat-sub">Active assigned transport units</div>
+    </div>
 </div>
 
 <div class="two-col-grid">

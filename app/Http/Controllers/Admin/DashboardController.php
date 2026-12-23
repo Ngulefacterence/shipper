@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Driver;
 use App\Models\Review;
 use App\Models\Shipment;
+use App\Models\Vehicle;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -21,6 +23,8 @@ class DashboardController extends Controller
             'on_hold' => Shipment::where('status', 'on_hold')->count(),
             'approved_reviews' => Review::where('status', 'approved')->count(),
             'pending_reviews' => Review::where('status', 'pending')->count(),
+            'total_vehicles' => Vehicle::count(),
+            'total_drivers' => Driver::count(),
         ];
 
         $modes = [
@@ -29,7 +33,7 @@ class DashboardController extends Controller
             'sea' => Shipment::where('freight_mode', 'sea')->count(),
         ];
 
-        $recentShipments = Shipment::latest()->take(6)->get();
+        $recentShipments = Shipment::with(['vehicle', 'driver'])->latest()->take(6)->get();
         $recentReviews = Review::latest()->take(4)->get();
 
         return view('admin.dashboard', compact('stats', 'modes', 'recentShipments', 'recentReviews'));

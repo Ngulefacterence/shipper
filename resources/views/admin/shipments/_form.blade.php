@@ -46,6 +46,37 @@
     </div>
 
     <div class="form-group">
+        <label class="form-label" for="pet_breed">Breed / Model / Sub-Type</label>
+        <input id="pet_breed" name="pet_breed" type="text" class="form-control"
+               value="{{ old('pet_breed', $shipment->pet_breed ?? '') }}"
+               placeholder="e.g. Purebred Golden Retriever • 10 Weeks Old">
+    </div>
+
+    <div class="form-group">
+        <label class="form-label" for="vehicle_id">Assigned Fleet Vehicle</label>
+        <select id="vehicle_id" name="vehicle_id" class="form-control">
+            <option value="">No Vehicle Assigned</option>
+            @foreach ($vehicles ?? [] as $vehicle)
+                <option value="{{ $vehicle->id }}" @selected((int) old('vehicle_id', $shipment->vehicle_id ?? 0) === $vehicle->id)>
+                    {{ $vehicle->name }} ({{ $vehicle->fleet_number }} — {{ $vehicle->display_title }})
+                </option>
+            @endforeach
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label" for="driver_id">Assigned Driver / Handler</label>
+        <select id="driver_id" name="driver_id" class="form-control">
+            <option value="">No Driver Assigned</option>
+            @foreach ($drivers ?? [] as $driver)
+                <option value="{{ $driver->id }}" @selected((int) old('driver_id', $shipment->driver_id ?? 0) === $driver->id)>
+                    {{ $driver->name }} — {{ $driver->phone }}
+                </option>
+            @endforeach
+        </select>
+    </div>
+
+    <div class="form-group">
         <label class="form-label" for="quantity">Quantity *</label>
         <input id="quantity" name="quantity" type="number" min="1" class="form-control" required
                value="{{ old('quantity', $shipment->quantity ?? 1) }}">
@@ -170,6 +201,30 @@
     </div>
 
     <div class="form-group">
+        <label class="form-label" for="estimated_arrival_time">Estimated Arrival Time (ETA)</label>
+        <input id="estimated_arrival_time" name="estimated_arrival_time" type="text" class="form-control"
+               value="{{ old('estimated_arrival_time', $shipment->estimated_arrival_time ?? '') }}" placeholder="e.g. 04:15 PM CST">
+    </div>
+
+    <div class="form-group">
+        <label class="form-label" for="current_speed">Current Vehicle Speed</label>
+        <input id="current_speed" name="current_speed" type="text" class="form-control"
+               value="{{ old('current_speed', $shipment->current_speed ?? '') }}" placeholder="e.g. 58 mph">
+    </div>
+
+    <div class="form-group">
+        <label class="form-label" for="distance_remaining">Distance Remaining</label>
+        <input id="distance_remaining" name="distance_remaining" type="text" class="form-control"
+               value="{{ old('distance_remaining', $shipment->distance_remaining ?? '') }}" placeholder="e.g. 106 km">
+    </div>
+
+    <div class="form-group full">
+        <label class="form-label" for="delay_notice">Delay Notice (Leave blank if on schedule)</label>
+        <input id="delay_notice" name="delay_notice" type="text" class="form-control"
+               value="{{ old('delay_notice', $shipment->delay_notice ?? '') }}" placeholder="e.g. 45-minute delay due to weather inspection at Louisville hub.">
+    </div>
+
+    <div class="form-group">
         <label class="form-label" for="refundable_fee_amount">Refundable Fee / Deposit ($ USD)</label>
         <input id="refundable_fee_amount" name="refundable_fee_amount" type="number" step="0.01" min="0" class="form-control"
                value="{{ old('refundable_fee_amount', $shipment->refundable_fee_amount ?? '') }}" placeholder="e.g. 350.00">
@@ -193,6 +248,50 @@
     <div class="form-group full">
         <label class="form-label" for="notes">Special Delivery Notes</label>
         <textarea id="notes" name="notes" rows="2" class="form-control" placeholder="Handling notes, delivery instructions...">{{ old('notes', $shipment->notes ?? '') }}</textarea>
+    </div>
+</div>
+
+<div class="form-section-title">4. Interactive Map Coordinates (Optional — for exact Leaflet pin placement)</div>
+<div class="form-grid-3">
+    <div class="form-group">
+        <label class="form-label" for="origin_lat">Origin Latitude</label>
+        <input id="origin_lat" name="origin_lat" type="number" step="0.000001" class="form-control" value="{{ old('origin_lat', $shipment->origin_lat ?? '') }}" placeholder="e.g. 39.7589">
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="current_lat">Current Latitude</label>
+        <input id="current_lat" name="current_lat" type="number" step="0.000001" class="form-control" value="{{ old('current_lat', $shipment->current_lat ?? '') }}" placeholder="e.g. 36.9685">
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="destination_lat">Destination Latitude</label>
+        <input id="destination_lat" name="destination_lat" type="number" step="0.000001" class="form-control" value="{{ old('destination_lat', $shipment->destination_lat ?? '') }}" placeholder="e.g. 36.1627">
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="origin_lng">Origin Longitude</label>
+        <input id="origin_lng" name="origin_lng" type="number" step="0.000001" class="form-control" value="{{ old('origin_lng', $shipment->origin_lng ?? '') }}" placeholder="e.g. -84.1916">
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="current_lng">Current Longitude</label>
+        <input id="current_lng" name="current_lng" type="number" step="0.000001" class="form-control" value="{{ old('current_lng', $shipment->current_lng ?? '') }}" placeholder="e.g. -86.4808">
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="destination_lng">Destination Longitude</label>
+        <input id="destination_lng" name="destination_lng" type="number" step="0.000001" class="form-control" value="{{ old('destination_lng', $shipment->destination_lng ?? '') }}" placeholder="e.g. -86.7816">
+    </div>
+</div>
+
+<div class="form-section-title">5. Pet Safety, Climate &amp; Welfare Details</div>
+<div class="form-grid">
+    <div class="form-group">
+        <label class="form-label" for="temperature_range">Climate / Temperature Range</label>
+        <input id="temperature_range" name="temperature_range" type="text" class="form-control" value="{{ old('temperature_range', $shipment->temperature_range ?? '') }}" placeholder="e.g. 20°C – 22°C Climate Controlled">
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="last_welfare_check_at">Last Welfare / Safety Check</label>
+        <input id="last_welfare_check_at" name="last_welfare_check_at" type="datetime-local" class="form-control" value="{{ old('last_welfare_check_at', isset($shipment->last_welfare_check_at) ? $shipment->last_welfare_check_at->format('Y-m-d\TH:i') : '') }}">
+    </div>
+    <div class="form-group full">
+        <label class="form-label" for="welfare_notes">Transportation Arrangements &amp; Welfare Check Notes</label>
+        <textarea id="welfare_notes" name="welfare_notes" rows="3" class="form-control" placeholder="Hydration breaks, veterinary check status, crate ventilation, handling protocol...">{{ old('welfare_notes', $shipment->welfare_notes ?? '') }}</textarea>
     </div>
 </div>
 

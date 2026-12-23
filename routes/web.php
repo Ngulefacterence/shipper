@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DriverController as AdminDriverController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\ShipmentController as AdminShipmentController;
+use App\Http\Controllers\Admin\VehicleController as AdminVehicleController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ServiceController;
@@ -29,11 +31,15 @@ Route::controller(PageController::class)->group(function () {
     Route::get('/uls-relationship-with-gm', 'caseStudyGm')->name('case-study.gm');
 });
 
-// Public Shipment Tracking & Printable Receipt
+// Public Shipment Tracking, Document Centre (Privacy-Scoped), Delivery Confirmation & Printable Receipt
 Route::controller(TrackingController::class)->group(function () {
     Route::get('/track-your-shipment', 'index')->name('track-shipment');
     Route::post('/track-your-shipment/lookup', 'lookup')->name('track.lookup');
     Route::get('/track-your-shipment/{trackingNumber}/receipt', 'receipt')->name('track.receipt');
+    Route::get('/track-your-shipment/{trackingNumber}/documents/{document}/download', 'downloadDocument')
+        ->name('track.document.download');
+    Route::post('/track-your-shipment/{trackingNumber}/confirm-delivery', 'confirmDelivery')
+        ->name('track.confirm-delivery');
 });
 
 // Admin Authentication & Dashboard
@@ -45,14 +51,24 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-        // Shipments CRUD, Status Updates & Receipt Printing
+        // Shipments CRUD, Status Updates, Checkpoints, Documents & Receipt Printing
         Route::resource('shipments', AdminShipmentController::class);
         Route::post('/shipments/{shipment}/status', [AdminShipmentController::class, 'updateStatus'])
             ->name('shipments.status');
         Route::patch('/shipments/{shipment}/map-visibility', [AdminShipmentController::class, 'toggleMapLocations'])
             ->name('shipments.map-visibility');
+        Route::post('/shipments/{shipment}/documents', [AdminShipmentController::class, 'storeDocument'])
+            ->name('shipments.documents.store');
+        Route::delete('/shipments/{shipment}/documents/{document}', [AdminShipmentController::class, 'destroyDocument'])
+            ->name('shipments.documents.destroy');
         Route::get('/shipments/{shipment}/receipt', [AdminShipmentController::class, 'receipt'])
             ->name('shipments.receipt');
+
+        // Vehicle Fleet Management
+        Route::resource('vehicles', AdminVehicleController::class)->except(['show']);
+
+        // Driver Management
+        Route::resource('drivers', AdminDriverController::class)->except(['show']);
 
         // Client Reviews CRUD & Approval
         Route::resource('reviews', AdminReviewController::class)->except(['show']);

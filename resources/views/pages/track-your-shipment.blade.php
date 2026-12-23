@@ -6,6 +6,7 @@
 
 @push('styles')
   <link href="{{ asset('css/pages/track-your-shipment.css') }}" rel="stylesheet">
+  <link href="{{ asset('css/ufs-fleet-tracker.css') }}" rel="stylesheet">
 @endpush
 
 @section('content')
@@ -74,6 +75,7 @@
   <div class="ufs-container" id="ufs-tracking-result-inner"></div>
 </section>
 
+@include('partials.fleet-gallery')
 @include('partials.trust-strip')
 @include('partials.reviews-section')
 

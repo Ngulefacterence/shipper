@@ -1,0 +1,1312 @@
+/* ==========================================================================
+   Universal Freight Systems — Fleet, Pet Transport & Interactive Leaflet Map
+   Modern tracking workspace inspired by user references in brand colors:
+   Navy #091f38 | Primary #0f3c69 | Steel #4f8bb2 | Accent Orange #ff8c20
+   ========================================================================== */
+
+/* ---------- 1. Our Transportation Fleet Gallery ---------- */
+.ufs-fleet-section {
+  padding: 68px 20px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ufs-fleet-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.ufs-fleet-card {
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(9, 31, 56, 0.06);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.ufs-fleet-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 44px rgba(9, 31, 56, 0.12);
+  border-color: rgba(255, 140, 32, 0.55);
+}
+
+.ufs-fleet-photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #eef3f8;
+  overflow: hidden;
+}
+
+.ufs-fleet-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ufs-fleet-card:hover .ufs-fleet-photo img {
+  transform: scale(1.06);
+}
+
+.ufs-fleet-id {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  background: rgba(9, 31, 56, 0.88);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.ufs-fleet-status {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  background: #ffffff;
+  color: #0f3c69;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+.ufs-fleet-status.available { background: #dcfce7; color: #166534; }
+.ufs-fleet-status.in_transit { background: #dbeafe; color: #1d4ed8; }
+.ufs-fleet-status.maintenance { background: #fee2e2; color: #991b1b; }
+
+.ufs-fleet-body {
+  padding: 16px 18px 18px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ufs-fleet-name {
+  margin: 0 0 3px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #091f38;
+}
+
+.ufs-fleet-type {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.ufs-fleet-specs {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #f8fafd;
+  border: 1px solid #edf2f7;
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+
+.ufs-fleet-specs span {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #64748b;
+}
+
+.ufs-fleet-specs strong {
+  font-size: 12px;
+  font-weight: 800;
+  color: #091f38;
+}
+
+/* ---------- 2. Modern 2-Column Tracking Workspace ---------- */
+.ufs-result-section {
+  background: #f2f5fa;
+  padding: 40px 20px 64px;
+}
+
+.ufs-workspace {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* Left Rail */
+.ufs-ws-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: 90px;
+}
+
+.ufs-rail-heading {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: #091f38;
+  letter-spacing: -0.3px;
+}
+
+/* Active Blue/Navy Shipment Card (inspired by reference left card) */
+.ufs-active-card {
+  background: linear-gradient(150deg, #0b2b52 0%, #0f3c69 52%, #185a98 100%);
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 18px 40px rgba(9, 31, 56, 0.22);
+  position: relative;
+  overflow: hidden;
+}
+
+.ufs-active-card::before {
+  content: "";
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 140, 32, 0.24), transparent 70%);
+  right: -70px;
+  top: -70px;
+  pointer-events: none;
+}
+
+.ufs-ac-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 2;
+}
+
+.ufs-ac-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+
+.ufs-ac-status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.16);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  white-space: nowrap;
+}
+
+.ufs-ac-progress {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.ufs-ac-progress span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #ff8c20);
+  transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ufs-ac-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 13px;
+  padding: 11px;
+  margin-bottom: 16px;
+}
+
+.ufs-ac-thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #ffffff;
+}
+
+.ufs-ac-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ufs-ac-thumb svg {
+  width: 26px;
+  height: 26px;
+}
+
+.ufs-ac-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.ufs-ac-breed {
+  font-size: 12px;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+.ufs-mini-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 4px;
+}
+
+.ufs-mini-step {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.ufs-mini-step .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  background: transparent;
+}
+
+.ufs-mini-step.is-done,
+.ufs-mini-step.is-active {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.ufs-mini-step.is-done .dot {
+  background: #4ade80;
+  border-color: #4ade80;
+}
+
+.ufs-mini-step.is-active .dot {
+  background: #ff8c20;
+  border-color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(255, 140, 32, 0.28);
+}
+
+/* Rail Support & Confirmation Cards */
+.ufs-rail-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 8px 24px rgba(9, 31, 56, 0.05);
+}
+
+.ufs-rail-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #091f38;
+  margin: 0 0 10px;
+}
+
+.ufs-rail-card-title .ufs-inline-icon {
+  color: #ff8c20;
+  width: 16px;
+  height: 16px;
+}
+
+.ufs-eta-box {
+  background: #f8fafd;
+  border: 1px solid #e6ecf5;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.ufs-delay-alert {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 11px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  margin-top: 10px;
+}
+
+/* ---------- 3. Right Main Column ---------- */
+.ufs-ws-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.ufs-ws-header {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  box-shadow: 0 6px 20px rgba(9, 31, 56, 0.05);
+}
+
+.ufs-ws-order {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ufs-ws-order-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 20px;
+  font-weight: 900;
+  color: #091f38;
+}
+
+.ufs-verified-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.ufs-header-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ufs-act-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid #dbe3ee;
+  background: #f8fafd;
+  color: #0f3c69 !important;
+  transition: all 0.18s ease;
+  font-family: inherit;
+}
+
+.ufs-act-btn:hover {
+  background: #eef4fb;
+  border-color: #94a3b8;
+  transform: translateY(-1px);
+}
+
+.ufs-act-btn.primary {
+  background: #ff8c20;
+  border-color: #ff8c20;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(255, 140, 32, 0.32);
+}
+
+.ufs-act-btn.primary:hover {
+  background: #ea750b;
+}
+
+/* ---------- 4. Interactive Leaflet Map Panel ---------- */
+.ufs-leaflet-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(9, 31, 56, 0.08);
+  position: relative;
+}
+
+.ufs-leaflet-stage {
+  position: relative;
+  height: 440px;
+  width: 100%;
+  background: #e8eef5;
+}
+
+#ufs-leaflet-map {
+  height: 100%;
+  width: 100%;
+  z-index: 1;
+}
+
+.ufs-map-sim-bar {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ufs-sim-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(9, 31, 56, 0.88);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.ufs-sim-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0f3c69;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid #cbd5e1;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(9, 31, 56, 0.16);
+  font-family: inherit;
+  transition: all 0.16s ease;
+}
+
+.ufs-sim-btn:hover {
+  background: #ff8c20;
+  border-color: #ff8c20;
+  color: #ffffff;
+}
+
+/* Floating Bottom Telemetry Bar (like reference image!) */
+.ufs-telemetry-bar {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 18px;
+  z-index: 400;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border-radius: 14px;
+  padding: 13px 18px;
+  box-shadow: 0 14px 34px rgba(9, 31, 56, 0.18);
+  border: 1px solid rgba(15, 60, 105, 0.08);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ufs-tele-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+}
+
+.ufs-tele-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #eff4fb;
+  color: #0f3c69;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ufs-tele-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ufs-tele-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #64748b;
+}
+
+.ufs-tele-val {
+  font-size: 13px;
+  font-weight: 800;
+  color: #091f38;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Custom Leaflet Markers */
+.ufs-lf-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(9, 31, 56, 0.35);
+}
+.ufs-lf-dot.origin { background: #0f3c69; }
+.ufs-lf-dot.dest { background: #ff8c20; }
+.ufs-lf-dot.stop { background: #4f8bb2; width: 14px; height: 14px; }
+
+.ufs-lf-vehicle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0f3c69 0%, #ff8c20 100%);
+  color: #ffffff;
+  border: 3px solid #ffffff;
+  box-shadow: 0 8px 22px rgba(9, 31, 56, 0.38), 0 0 0 6px rgba(255, 140, 32, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ufs-lf-vehicle svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* ---------- 5. Main Info Tabbed Card ---------- */
+.ufs-tabs-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(9, 31, 56, 0.06);
+  overflow: hidden;
+}
+
+.ufs-tabs-head {
+  padding: 16px 24px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ufs-tabs-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #091f38;
+}
+
+.ufs-tabs-nav {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ufs-tab-btn {
+  border: 0;
+  background: transparent;
+  padding: 10px 15px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748b;
+  cursor: pointer;
+  white-space: nowrap;
+  position: relative;
+  border-bottom: 3px solid transparent;
+  transition: color 0.18s ease, border-color 0.18s ease;
+  font-family: inherit;
+}
+
+.ufs-tab-btn:hover {
+  color: #091f38;
+}
+
+.ufs-tab-btn.is-active {
+  color: #0f3c69;
+  border-bottom-color: #ff8c20;
+}
+
+.ufs-tabs-body {
+  padding: 24px;
+}
+
+.ufs-tab-pane {
+  display: none;
+  animation: ufsPaneIn 0.28s ease;
+}
+
+.ufs-tab-pane.is-active {
+  display: block;
+}
+
+@keyframes ufsPaneIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Vehicle Showcase Tab (PROMINENT real vehicle photo!) */
+.ufs-vehicle-showcase {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.ufs-vehicle-photo-frame {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  box-shadow: 0 12px 28px rgba(9, 31, 56, 0.10);
+}
+
+.ufs-vehicle-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ufs-util-pill {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  background: rgba(15, 60, 105, 0.92);
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  backdrop-filter: blur(8px);
+}
+
+.ufs-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.ufs-spec-item {
+  background: #f8fafd;
+  border: 1px solid #e6ecf5;
+  border-radius: 11px;
+  padding: 11px 14px;
+}
+
+.ufs-spec-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: #64748b;
+}
+
+.ufs-spec-val {
+  font-size: 14px;
+  font-weight: 800;
+  color: #091f38;
+  margin-top: 2px;
+}
+
+.ufs-util-bar {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.ufs-util-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #0f3c69, #ff8c20);
+  border-radius: 999px;
+}
+
+/* Driver Card */
+.ufs-driver-box {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+
+.ufs-driver-avatar {
+  width: 108px;
+  height: 108px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #091f38, #0f3c69);
+  color: #ffffff;
+  font-size: 34px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 12px 26px rgba(9, 31, 56, 0.16);
+}
+
+.ufs-driver-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Documents List & Photo Gallery */
+.ufs-doc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafd;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.ufs-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.ufs-photo-tile {
+  border-radius: 13px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 4px 14px rgba(9, 31, 56, 0.05);
+}
+
+.ufs-photo-tile img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+}
+
+.ufs-photo-tile-cap {
+  padding: 10px 12px;
+  font-size: 12px;
+  color: #334155;
+}
+
+/* ---------- 6. Numbered Transportation Journey Timeline ---------- */
+.ufs-journey-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 24px 26px;
+  box-shadow: 0 10px 28px rgba(9, 31, 56, 0.06);
+}
+
+.ufs-journey-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ufs-journey-step {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 16px;
+  position: relative;
+  padding-bottom: 22px;
+}
+
+.ufs-journey-step:last-child {
+  padding-bottom: 0;
+}
+
+.ufs-journey-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 34px;
+  bottom: 0;
+  width: 2px;
+  background: #e2e8f0;
+}
+
+.ufs-journey-step.is-done:not(:last-child)::before {
+  background: #16a34a;
+}
+
+.ufs-journey-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #64748b;
+  font-weight: 800;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #e2e8f0;
+  position: relative;
+  z-index: 2;
+}
+
+.ufs-journey-step.is-done .ufs-journey-num {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #86efac;
+}
+
+.ufs-journey-step.is-active .ufs-journey-num {
+  background: #0f3c69;
+  color: #ffffff;
+  border-color: #ff8c20;
+  box-shadow: 0 0 0 5px rgba(255, 140, 32, 0.18);
+}
+
+.ufs-journey-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  margin: 5px 0;
+}
+
+.ufs-journey-badge.done { background: #dcfce7; color: #15803d; }
+.ufs-journey-badge.progress { background: #dbeafe; color: #1d4ed8; }
+.ufs-journey-badge.pending { background: #f1f5f9; color: #64748b; }
+
+/* Responsive */
+@media (max-width: 1120px) {
+  .ufs-fleet-grid { grid-template-columns: repeat(2, 1fr); }
+  .ufs-workspace { grid-template-columns: 1fr; }
+  .ufs-ws-rail { position: static; }
+}
+
+@media (max-width: 760px) {
+  .ufs-fleet-grid,
+  .ufs-vehicle-showcase,
+  .ufs-spec-grid,
+  .ufs-driver-box,
+  .ufs-telemetry-bar {
+    grid-template-columns: 1fr;
+  }
+  .ufs-leaflet-stage { height: 390px; }
+  .ufs-telemetry-bar { position: static; border-radius: 0; box-shadow: none; border-top: 1px solid #e2e8f0; }
+}
+
+
+
+/* ---------- 7. Google Maps Frame + Slow Automatic Vehicle Motion ---------- */
+.ufs-gmap-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(9, 31, 56, 0.08);
+}
+
+.ufs-gmap-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  background: #f8fafd;
+  border-bottom: 1px solid #e2e8f0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.ufs-gmap-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #dbe3ee;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.2px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: inherit;
+  transition: all 0.18s ease;
+}
+
+.ufs-gmap-tab:hover {
+  border-color: #0f3c69;
+  color: #091f38;
+  background: #eef4fb;
+}
+
+.ufs-gmap-tab.is-active {
+  background: #0f3c69;
+  border-color: #0f3c69;
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(15, 60, 105, 0.22);
+}
+
+.ufs-gmap-tab.is-active .ufs-inline-icon {
+  color: #ffffff;
+}
+
+.ufs-gmap-stage {
+  position: relative;
+  height: 450px;
+  background: #e5eaf1;
+  overflow: hidden;
+}
+
+.ufs-gmap-stage .ufs-map-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 0.65s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.ufs-gmap-stage.is-loaded .ufs-map-frame {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Allow full interactive pan & zoom on Google's Full Route map */
+.ufs-gmap-stage.is-route-mode .ufs-map-frame {
+  pointer-events: auto;
+}
+
+.ufs-gmap-stage.is-route-mode .ufs-map-pin-anchor,
+.ufs-gmap-stage.is-route-mode .ufs-map-vignette {
+  display: none;
+}
+
+.ufs-gmap-badge-top {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 6;
+  background: rgba(9, 31, 56, 0.86);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  max-width: 310px;
+}
+
+.ufs-gmap-open-btn {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f3c69 !important;
+  font-size: 12.2px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(9, 31, 56, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ufs-gmap-open-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(9, 31, 56, 0.26);
+}
+
+/* Slow, smooth, natural live transit track below the Google Map */
+.ufs-slow-motion-strip {
+  padding: 16px 22px 14px;
+  background: linear-gradient(180deg, #f8fafd 0%, #ffffff 100%);
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ufs-sms-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.ufs-sms-track {
+  position: relative;
+  height: 7px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  margin: 0 16px;
+}
+
+.ufs-sms-track-done {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0f3c69 0%, #4f8bb2 65%, #ff8c20 100%);
+}
+
+.ufs-sms-track-dash {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, #cbd5e1 0 8px, transparent 8px 15px);
+  animation: ufsSlowFlow 2.6s linear infinite;
+}
+
+@keyframes ufsSlowFlow {
+  from { background-position: 0 0; }
+  to { background-position: 30px 0; }
+}
+
+.ufs-sms-mover {
+  position: absolute;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0f3c69 0%, #ff8c20 100%);
+  color: #ffffff;
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 18px rgba(9, 31, 56, 0.30), 0 0 0 5px rgba(255, 140, 32, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.ufs-sms-mover svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ufs-sms-mover.is-moving {
+  animation: ufsSlowGlide 11s ease-in-out infinite alternate;
+}
+
+@keyframes ufsSlowGlide {
+  0% { transform: translateX(-18px); }
+  100% { transform: translateX(18px); }
+}
+
+/* Gentle living pulse on the Google Map pin when actively in transit */
+.ufs-gmap-stage.is-moving .ufs-pin {
+  animation: ufsPinDrop 0.85s 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+             ufsPinSlowBreath 4.2s 1.2s ease-in-out infinite;
+}
+
+@keyframes ufsPinSlowBreath {
+  0%, 100% { transform: translateY(0) rotate(-45deg); }
+  50% { transform: translateY(-6px) rotate(-45deg); }
+}
+
+/* Telemetry bar sits cleanly below the slow motion track */
+.ufs-gmap-telemetry {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding: 15px 22px;
+  background: #ffffff;
+}
+
+@media (max-width: 760px) {
+  .ufs-gmap-stage { height: 390px; }
+  .ufs-gmap-telemetry { grid-template-columns: repeat(2, 1fr); }
+  .ufs-gmap-open-btn { top: auto; bottom: 14px; right: 14px; }
+}
+
+
+/* ---------- 8. Specificity Overrides vs global.css .uls-kit-6 button rules ----------
+   Fixes dark-navy background / invisible text / pill-radius bleed on hover, focus & active */
+.uls-kit-6 .ufs-result-section button.ufs-act-btn,
+.uls-kit-6 .ufs-result-section a.ufs-act-btn,
+body.uls-kit-6 .ufs-result-section button.ufs-act-btn,
+body.uls-kit-6 .ufs-result-section a.ufs-act-btn {
+  background-color: #f8fafd;
+  color: #0f3c69 !important;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: none;
+  outline: none;
+  font-family: inherit;
+}
+
+.uls-kit-6 .ufs-result-section button.ufs-act-btn:hover,
+.uls-kit-6 .ufs-result-section button.ufs-act-btn:focus,
+.uls-kit-6 .ufs-result-section button.ufs-act-btn:active,
+.uls-kit-6 .ufs-result-section a.ufs-act-btn:hover,
+.uls-kit-6 .ufs-result-section a.ufs-act-btn:focus,
+.uls-kit-6 .ufs-result-section a.ufs-act-btn:active {
+  background-color: #0f3c69;
+  color: #ffffff !important;
+  border-color: #0f3c69;
+  box-shadow: 0 6px 16px rgba(15, 60, 105, 0.20);
+}
+
+.uls-kit-6 .ufs-result-section button.ufs-act-btn .ufs-inline-icon,
+.uls-kit-6 .ufs-result-section a.ufs-act-btn .ufs-inline-icon {
+  color: currentColor;
+}
+
+.uls-kit-6 .ufs-result-section button.ufs-act-btn.primary,
+.uls-kit-6 .ufs-result-section a.ufs-act-btn.primary {
+  background-color: #ff8c20;
+  border-color: #ff8c20;
+  color: #ffffff !important;
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(255, 140, 32, 0.30);
+}
+
+.uls-kit-6 .ufs-result-section button.ufs-act-btn.primary:hover,
+.uls-kit-6 .ufs-result-section button.ufs-act-btn.primary:focus,
+.uls-kit-6 .ufs-result-section button.ufs-act-btn.primary:active,
+.uls-kit-6 .ufs-result-section a.ufs-act-btn.primary:hover,
+.uls-kit-6 .ufs-result-section a.ufs-act-btn.primary:focus,
+.uls-kit-6 .ufs-result-section a.ufs-act-btn.primary:active {
+  background-color: #e0720b;
+  border-color: #e0720b;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px rgba(224, 114, 11, 0.38);
+}
+
+/* Main Info Tabs (Vehicle, Order, Driver, Welfare, Docs, Photos) */
+.uls-kit-6 .ufs-result-section button.ufs-tab-btn,
+body.uls-kit-6 .ufs-result-section button.ufs-tab-btn {
+  background-color: transparent;
+  color: #64748b;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 8px 8px 0 0;
+  padding: 10px 15px 12px;
+  box-shadow: none;
+  font-family: inherit;
+}
+
+.uls-kit-6 .ufs-result-section button.ufs-tab-btn:hover,
+.uls-kit-6 .ufs-result-section button.ufs-tab-btn:focus,
+.uls-kit-6 .ufs-result-section button.ufs-tab-btn:active {
+  background-color: #f1f5f9;
+  color: #091f38;
+  border-bottom-color: #cbd5e1;
+  outline: none;
+}
+
+.uls-kit-6 .ufs-result-section button.ufs-tab-btn.is-active,
+.uls-kit-6 .ufs-result-section button.ufs-tab-btn.is-active:hover,
+.uls-kit-6 .ufs-result-section button.ufs-tab-btn.is-active:focus {
+  background-color: #fff7ed;
+  color: #0f3c69;
+  border-bottom-color: #ff8c20;
+}
+
+/* Google Map Location Selector Tabs */
+.uls-kit-6 .ufs-result-section button.ufs-gmap-tab,
+body.uls-kit-6 .ufs-result-section button.ufs-gmap-tab {
+  background-color: #ffffff;
+  color: #334155;
+  border: 1px solid #dbe3ee;
+  border-radius: 999px;
+  box-shadow: none;
+  font-family: inherit;
+}
+
+.uls-kit-6 .ufs-result-section button.ufs-gmap-tab .ufs-inline-icon {
+  color: currentColor;
+}
+
+.uls-kit-6 .ufs-result-section button.ufs-gmap-tab:hover,
+.uls-kit-6 .ufs-result-section button.ufs-gmap-tab:focus,
+.uls-kit-6 .ufs-result-section button.ufs-gmap-tab:active {
+  background-color: #eef4fb;
+  color: #0f3c69;
+  border-color: #0f3c69;
+  outline: none;
+}
+
+.uls-kit-6 .ufs-result-section button.ufs-gmap-tab.is-active,
+.uls-kit-6 .ufs-result-section button.ufs-gmap-tab.is-active:hover,
+.uls-kit-6 .ufs-result-section button.ufs-gmap-tab.is-active:focus {
+  background-color: #0f3c69;
+  color: #ffffff;
+  border-color: #0f3c69;
+  box-shadow: 0 6px 14px rgba(15, 60, 105, 0.22);
+}
+
+/* Scanner modal "Try Another Tracking Code" button */
+.uls-kit-6 #ufs-scanner-overlay button#ufs-close-not-found,
+.uls-kit-6 #ufs-scanner-overlay button#ufs-close-not-found:hover,
+.uls-kit-6 #ufs-scanner-overlay button#ufs-close-not-found:focus {
+  background-color: #ff8c20;
+  color: #ffffff;
+  border-radius: 999px;
+}
+
+/* Accessible focus ring for keyboard navigation */
+.uls-kit-6 .ufs-result-section button:focus-visible,
+.uls-kit-6 .ufs-result-section a.ufs-act-btn:focus-visible {
+  outline: 2px solid #ff8c20;
+  outline-offset: 2px;
+}

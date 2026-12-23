@@ -90,6 +90,116 @@
 
         <div class="admin-card">
             <div class="admin-card-header">
+                <h2 class="admin-card-title">Assigned Vehicle &amp; Driver</h2>
+                <a href="{{ route('admin.shipments.edit', $shipment) }}" class="btn btn-outline btn-sm">Change Assignment</a>
+            </div>
+            <div class="admin-card-body">
+                <div class="form-grid">
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;">
+                        <div class="stat-label" style="margin-bottom:8px;">Assigned Vehicle</div>
+                        @if ($shipment->vehicle)
+                            @if ($shipment->vehicle->photo_url)
+                                <img src="{{ $shipment->vehicle->photo_url }}" alt="{{ $shipment->vehicle->name }}" style="width:100%;height:140px;object-fit:cover;border-radius:9px;margin-bottom:10px;border:1px solid #e2e8f0;">
+                            @endif
+                            <div style="font-weight:800;color:#091f38;font-size:15px;">{{ $shipment->vehicle->name }}</div>
+                            <div style="font-size:12px;color:#ff8c20;font-weight:700;font-family:monospace;">{{ $shipment->vehicle->fleet_number }} &bull; {{ $shipment->vehicle->registration_number ?: 'Reg N/A' }}</div>
+                            <div style="font-size:12.5px;color:#475569;margin-top:3px;">{{ $shipment->vehicle->display_title }}</div>
+                        @else
+                            <div style="color:#64748b;font-size:13px;">No vehicle assigned yet. <a href="{{ route('admin.shipments.edit', $shipment) }}">Assign one now</a>.</div>
+                        @endif
+                    </div>
+
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;">
+                        <div class="stat-label" style="margin-bottom:8px;">Assigned Driver / Handler</div>
+                        @if ($shipment->driver)
+                            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+                                @if ($shipment->driver->photo_url)
+                                    <img src="{{ $shipment->driver->photo_url }}" alt="{{ $shipment->driver->name }}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,0.1);">
+                                @else
+                                    <div class="sidebar-avatar" style="border-radius:50%;width:52px;height:52px;font-size:16px;">{{ $shipment->driver->initials }}</div>
+                                @endif
+                                <div>
+                                    <div style="font-weight:800;color:#091f38;font-size:15px;">{{ $shipment->driver->name }}</div>
+                                    <div style="font-size:12px;color:#475569;">{{ $shipment->driver->phone }}</div>
+                                </div>
+                            </div>
+                            <div style="font-size:12.5px;color:#334155;">{{ $shipment->driver->certification ?: 'Certified Operator' }}</div>
+                            <div style="font-size:12px;color:#64748b;margin-top:3px;">License: {{ $shipment->driver->license_number ?: 'N/A' }} &bull; {{ $shipment->driver->years_experience }} yrs exp.</div>
+                        @else
+                            <div style="color:#64748b;font-size:13px;">No driver assigned yet. <a href="{{ route('admin.shipments.edit', $shipment) }}">Assign one now</a>.</div>
+                        @endif
+                    </div>
+                </div>
+                @if ($shipment->confirmed_by_customer_at)
+                    <div style="margin-top:16px;padding:13px 16px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;font-size:13px;color:#065f46;">
+                        <strong>Delivery Confirmed by Customer:</strong> {{ $shipment->confirmed_by_name }} on {{ $shipment->confirmed_by_customer_at->format('M d, Y • g:i A') }}
+                        @if ($shipment->confirmed_by_note)
+                            <div style="margin-top:4px;">&ldquo;{{ $shipment->confirmed_by_note }}&rdquo;</div>
+                        @endif
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h2 class="admin-card-title">Document Centre (Vet Records, Vaccination &amp; Permits)</h2>
+            </div>
+            <div class="admin-card-body">
+                <form method="POST" action="{{ route('admin.shipments.documents.store', $shipment) }}" enctype="multipart/form-data" style="margin-bottom:18px;padding:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+                    @csrf
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="doc_title">Document Title *</label>
+                            <input id="doc_title" type="text" name="title" class="form-control" required placeholder="e.g. Veterinary Health Certificate">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="doc_cat">Category *</label>
+                            <select id="doc_cat" name="category" class="form-control" required>
+                                @foreach (\App\Models\ShipmentDocument::CATEGORIES as $k => $lbl)
+                                    <option value="{{ $k }}">{{ $lbl }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="doc_file">File (PDF, JPG, PNG, DOC — max 10MB) *</label>
+                            <input id="doc_file" type="file" name="document" class="form-control" required accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="doc_date">Issued Date</label>
+                            <input id="doc_date" type="date" name="issued_at" class="form-control" value="{{ now()->format('Y-m-d') }}">
+                        </div>
+                        <div class="form-group full">
+                            <label class="form-label" for="doc_notes">Notes (Optional)</label>
+                            <input id="doc_notes" type="text" name="notes" class="form-control" placeholder="e.g. Signed by licensed veterinarian prior to departure">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm" style="margin-top:12px;">Upload Document</button>
+                </form>
+
+                @forelse ($shipment->documents as $doc)
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:8px;">
+                        <div>
+                            <div style="font-weight:700;font-size:13.5px;color:#091f38;">{{ $doc->title }}</div>
+                            <div style="font-size:12px;color:#64748b;">{{ $doc->category_label }} &bull; Issued {{ $doc->issued_at?->format('M d, Y') ?? 'N/A' }}</div>
+                        </div>
+                        <div style="display:flex;gap:8px;">
+                            <a href="{{ $doc->file_url }}" target="_blank" class="btn btn-outline btn-sm">View</a>
+                            <form method="POST" action="{{ route('admin.shipments.documents.destroy', [$shipment, $doc]) }}" onsubmit="return confirm('Remove this document?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                @empty
+                    <p style="margin:0;color:#64748b;font-size:13px;">No veterinary or transportation documents uploaded yet.</p>
+                @endforelse
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-card-header">
                 <h2 class="admin-card-title">Dynamic Client Email Notification (Ready to Copy / Send)</h2>
                 <button type="button" class="btn btn-orange btn-sm" id="copy-email-btn">Copy Email Message</button>
             </div>
@@ -134,7 +244,7 @@
                 <h2 class="admin-card-title">Update Status &amp; Add Milestone</h2>
             </div>
             <div class="admin-card-body">
-                <form method="POST" action="{{ route('admin.shipments.status', $shipment) }}">
+                <form method="POST" action="{{ route('admin.shipments.status', $shipment) }}" enctype="multipart/form-data">
                     @csrf
                     <div class="form-group" style="margin-bottom:14px;">
                         <label class="form-label" for="status_select">New Status *</label>
@@ -145,16 +255,42 @@
                         </select>
                     </div>
                     <div class="form-group" style="margin-bottom:14px;">
-                        <label class="form-label" for="milestone_location">Current Location *</label>
+                        <label class="form-label" for="milestone_location">Checkpoint Location *</label>
                         <input id="milestone_location" type="text" name="location" class="form-control" required
                                value="{{ old('location', $shipment->current_location ?: $shipment->origin) }}"
-                               placeholder="e.g. Memphis Air Hub, TN">
+                               placeholder="e.g. Bowling Green Checkpoint, KY">
+                    </div>
+                    <div class="form-grid" style="margin-bottom:14px;">
+                        <div class="form-group">
+                            <label class="form-label" for="cp_lat">Latitude (optional)</label>
+                            <input id="cp_lat" type="number" step="0.000001" name="latitude" class="form-control" placeholder="36.9685">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="cp_lng">Longitude (optional)</label>
+                            <input id="cp_lng" type="number" step="0.000001" name="longitude" class="form-control" placeholder="-86.4808">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="cp_speed">Speed (optional)</label>
+                            <input id="cp_speed" type="text" name="current_speed" class="form-control" value="{{ $shipment->current_speed }}" placeholder="58 mph">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="cp_dist">Distance Left</label>
+                            <input id="cp_dist" type="text" name="distance_remaining" class="form-control" value="{{ $shipment->distance_remaining }}" placeholder="106 km">
+                        </div>
                     </div>
                     <div class="form-group" style="margin-bottom:14px;">
-                        <label class="form-label" for="milestone_remark">Update Remark</label>
-                        <textarea id="milestone_remark" name="remark" rows="3" class="form-control" placeholder="e.g. Cleared customs inspection and departing for final delivery hub."></textarea>
+                        <label class="form-label" for="cp_time">Checkpoint Timestamp</label>
+                        <input id="cp_time" type="datetime-local" name="occurred_at" class="form-control" value="{{ now()->format('Y-m-d\TH:i') }}">
                     </div>
-                    <button type="submit" class="btn btn-primary" style="width:100%;">Post Live Tracking Update</button>
+                    <div class="form-group" style="margin-bottom:14px;">
+                        <label class="form-label" for="cp_photo">Checkpoint / Puppy Photo Update (Optional)</label>
+                        <input id="cp_photo" type="file" name="photo" accept="image/png,image/jpeg,image/webp" class="form-control">
+                    </div>
+                    <div class="form-group" style="margin-bottom:14px;">
+                        <label class="form-label" for="milestone_remark">Journey Notes / Welfare Remark</label>
+                        <textarea id="milestone_remark" name="remark" rows="3" class="form-control" placeholder="e.g. Comfort stop complete. Fresh water provided, temperature steady at 21°C."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Post Live Journey Checkpoint</button>
                 </form>
             </div>
         </div>
@@ -174,6 +310,11 @@
                             <div style="font-weight:700;font-size:13.5px;color:#091f38;">{{ $update->location }}</div>
                             @if ($update->remark)
                                 <div style="font-size:12.5px;color:#475569;margin-top:2px;">{{ $update->remark }}</div>
+                            @endif
+                            @if ($update->photo_url)
+                                <a href="{{ $update->photo_url }}" target="_blank" style="display:inline-block;margin-top:8px;">
+                                    <img src="{{ $update->photo_url }}" alt="Checkpoint photo" style="height:84px;border-radius:8px;border:1px solid #cbd5e1;object-fit:cover;">
+                                </a>
                             @endif
                         </div>
                     @empty

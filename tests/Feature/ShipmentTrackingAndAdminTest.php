@@ -60,7 +60,9 @@ class ShipmentTrackingAndAdminTest extends TestCase
             ->assertJsonPath('found', true)
             ->assertJsonPath('shipment.tracking_number', 'UFS-2026-849201')
             ->assertJsonPath('shipment.status', 'in_transit')
-            ->assertJsonPath('shipment.show_other_locations', false)
+            ->assertJsonPath('shipment.show_other_locations', true)
+            ->assertJsonPath('shipment.vehicle.fleet_number', 'UFS-FL-004')
+            ->assertJsonPath('shipment.driver.name', 'Robert Hayes')
             ->assertJsonPath('company.phone', '+1 (937) 965-5387')
             ->assertJsonPath('company.broker_authority_date', 'May 27, 2003')
             ->assertJsonPath('company.usdot_registration_date', 'November 19, 2011');
@@ -208,22 +210,9 @@ class ShipmentTrackingAndAdminTest extends TestCase
         $admin = User::where('email', 'admin@ufsystems.com')->firstOrFail();
         $shipment = Shipment::where('tracking_number', 'UFS-2026-849201')->firstOrFail();
 
-        $this->assertFalse($shipment->show_other_locations);
+        $this->assertTrue($shipment->show_other_locations);
 
-        // Admin enables other locations for this tracking number
-        $this->actingAs($admin)
-            ->patch(route('admin.shipments.map-visibility', $shipment), [
-                'show_other_locations' => '1',
-            ])
-            ->assertRedirect();
-
-        $this->assertTrue($shipment->fresh()->show_other_locations);
-
-        $this->postJson('/track-your-shipment/lookup', [
-            'tracking_number' => 'UFS-2026-849201',
-        ])->assertOk()->assertJsonPath('shipment.show_other_locations', true);
-
-        // Admin restricts back to current location only
+        // Admin restricts to current location only for this tracking number
         $this->actingAs($admin)
             ->patch(route('admin.shipments.map-visibility', $shipment), [
                 'show_other_locations' => '0',
@@ -235,5 +224,68 @@ class ShipmentTrackingAndAdminTest extends TestCase
         $this->postJson('/track-your-shipment/lookup', [
             'tracking_number' => 'UFS-2026-849201',
         ])->assertOk()->assertJsonPath('shipment.show_other_locations', false);
+
+        // Admin re-enables other locations for this tracking number
+        $this->actingAs($admin)
+            ->patch(route('admin.shipments.map-visibility', $shipment), [
+                'show_other_locations' => '1',
+            ])
+            ->assertRedirect();
+
+        $this->assertTrue($shipment->fresh()->show_other_locations);
+
+        $this->postJson('/track-your-shipment/lookup', [
+            'tracking_number' => 'UFS-2026-849201',
+        ])->assertOk()->assertJsonPath('shipment.show_other_locations', true);
+    }
+
+    public function test_vehicle_fleet_gallery_and_customer_document_privacy_and_confirmation(): void
+    {
+        Storage::fake('public');
+        $this->seed(DatabaseSeeder::class);
+
+        $admin = User::where('email', 'admin@ufsystems.com')->firstOrFail();
+        $puppy = Shipment::where('tracking_number', 'UFS-2026-552910')->firstOrFail();
+        $other = Shipment::where('tracking_number', 'UFS-2026-309477')->firstOrFail();
+
+        // Public tracking page shows Fleet Gallery
+        $this->get('/track-your-shipment')
+            ->assertOk()
+            ->assertSee('Our Transportation Fleet')
+            ->assertSee('Transport Unit 01')
+            ->assertSee('UFS-FL-001');
+
+        // Admin uploads a veterinary certificate to the puppy shipment
+        $pdf = UploadedFile::fake()->create('vet-cert.pdf', 120, 'application/pdf');
+        $this->actingAs($admin)
+            ->post(route('admin.shipments.documents.store', $puppy), [
+                'title' => 'Veterinary Health Certificate',
+                'category' => 'veterinary',
+                'document' => $pdf,
+                'issued_at' => now()->toDateString(),
+            ])
+            ->assertRedirect();
+
+        $doc = $puppy->documents()->firstOrFail();
+
+        // Correct tracking number can download its own document
+        $this->get(route('track.document.download', [$puppy->tracking_number, $doc->id]))
+            ->assertOk();
+
+        // Privacy check: another customer's tracking number CANNOT access this document
+        $this->get(route('track.document.download', [$other->tracking_number, $doc->id]))
+            ->assertNotFound();
+
+        // Customer confirms final delivery
+        $this->postJson(route('track.confirm-delivery', $puppy->tracking_number), [
+            'confirmed_by_name' => 'Ronald Blois',
+            'confirmed_by_note' => 'Puppy arrived happy and healthy!',
+        ])
+            ->assertOk()
+            ->assertJsonPath('confirmed', true)
+            ->assertJsonPath('confirmed_by_name', 'Ronald Blois');
+
+        $this->assertNotNull($puppy->fresh()->confirmed_by_customer_at);
+        $this->assertSame('delivered', $puppy->fresh()->status);
     }
 }
